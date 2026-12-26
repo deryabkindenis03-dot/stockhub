@@ -935,6 +935,7 @@
         }
 
         function switchCategory(catId) {
+            const prevLiveType = state.liveType;
             state.activeCategory = catId;
             if (catId === 'audio') state.liveType = 'audio';
             else if (catId === 'photo' || catId === 'graphics') state.liveType = 'images';
@@ -943,6 +944,9 @@
             renderCategoryTabs();
             renderSitesGrid();
             syncUrlParams();
+            if (state.liveType !== prevLiveType && state.viewMode !== 'sites' && (state.enQuery || state.rawQuery)) {
+                fetchLiveResults(false);
+            }
         }
 
         function getFilteredSites() {
