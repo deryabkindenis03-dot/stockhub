@@ -606,7 +606,13 @@
             favorites: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS) || '[]')),
             customSites: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_SITES) || '[]'),
             history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'),
-            apiKeys: JSON.parse(localStorage.getItem(STORAGE_KEYS.API_KEYS) || '{"pexels":"","pixabay":""}'),
+            apiKeys: (() => {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.API_KEYS) || '{}');
+                return {
+                    pexels: saved.pexels || '',
+                    pixabay: saved.pixabay || '19602947-fad8d44bd5097ec7db33f8f7a'
+                };
+            })(),
             cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || '[]')
         };
 
