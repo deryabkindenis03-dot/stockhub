@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d0f14">
+    <title>StockHub — Агрегатор бесплатных стоков</title>
+    <!-- Встроенный SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M19 13l5-2.5v11L19 19m-11 2h9a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z'/%3E%3C/svg%3E">
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <!-- Мгновенная инициализация темы до рендера -->
+    <script>
+        (function () {
+            const saved = localStorage.getItem('stockhub_theme_v1');
+            if (saved === 'light') document.documentElement.classList.remove('dark');
+            else document.documentElement.classList.add('dark');
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        studio: {
+                            bg: 'var(--studio-bg)',
+                            panel: 'var(--studio-panel)',
+                            card: 'var(--studio-card)',
+                            hover: 'var(--studio-hover)',
+                            border: 'var(--studio-border)',
+                            accent: '#6366f1',
+                            accentHover: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root.dark {
+            --studio-bg: #0d0f14;
+            --studio-panel: #151821;
+            --studio-card: #1b1f2a;
+            --studio-hover: #232836;
+            --studio-border: #2a3040;
+            --scroll-track: #0d0f14;
+            --scroll-thumb: #2a3040;
+            --scroll-thumb-hover: #3d465e;
+        }
+        :root:not(.dark) {
+            --studio-bg: #f1f5f9;
+            --studio-panel: #ffffff;
+            --studio-card: #f8fafc;
+            --studio-hover: #eef2f6;
+            --studio-border: #cbd5e1;
+            --scroll-track: #f1f5f9;
+            --scroll-thumb: #cbd5e1;
+            --scroll-thumb-hover: #94a3b8;
+        }
+        html:not(.dark) body { color: #1e293b; }
+        html:not(.dark) .text-white:not(.keep-white) { color: #0f172a !important; }
+        html:not(.dark) .text-slate-200:not(.keep-white) { color: #1e293b !important; }
+        html:not(.dark) .text-slate-300:not(.keep-white) { color: #334155 !important; }
+        html:not(.dark) .text-slate-400 { color: #475569 !important; }
+        html:not(.dark) .text-indigo-200:not(.keep-white) { color: #4338ca !important; }
+        html:not(.dark) .text-indigo-300 { color: #4f46e5 !important; }
+        html:not(.dark) .text-emerald-300 { color: #047857 !important; }
+        html:not(.dark) .text-amber-300 { color: #b45309 !important; }
+        html:not(.dark) input, html:not(.dark) select { color: #0f172a; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--scroll-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+
+        audio { height: 36px; width: 100%; border-radius: 8px; }
+        html.dark audio { filter: invert(0.9) hue-rotate(180deg); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-studio-bg text-slate-200 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200 transition-colors duration-200">
+
+    <!-- Верхняя навигационная панель -->
+    <header class="sticky top-0 z-30 bg-studio-panel/90 backdrop-blur-md border-b border-studio-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Логотип -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+                    <svg class="w-5 h-5 text-white keep-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">StockHub</h1>
+                    <p class="text-[11px] text-slate-400 hidden lg:block mt-0.5">Агрегатор бесплатных стоков без регистрации</p>
+                </div>
+            </div>
+
+            <!-- Кнопки управления в шапке -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Подборка проекта (Корзина) -->
+                <button id="btnOpenCart" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs sm:text-sm font-medium text-slate-200 transition relative" title="Подборка проекта (сохранённые находки)">
+                    <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                    <span class="hidden sm:inline">Подборка</span>
+                    <span id="cartCountBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 text-white keep-white">0</span>
+                </button>
+
+                <!-- Поделиться ссылкой на поиск -->
+                <button id="btnShareSearch" class="inline-flex items-center justify-center p-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-slate-200 transition" title="Скопировать ссылку на текущий поиск">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
+                </button>
+
+                <!-- Переключатель темы -->
+                <button id="btnToggleTheme" class="inline-flex items-center justify-center p-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-slate-200 transition" title="Светлая / Тёмная тема">
+                    <svg class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg class="w-4 h-4 text-indigo-500 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+
+                <button id="btnExportConfig" class="inline-flex items-center justify-center p-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-slate-200 transition" title="Экспорт своих сайтов и избранного (JSON)">
+                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                </button>
+                <button id="btnImportConfig" class="inline-flex items-center justify-center p-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-slate-200 transition" title="Импорт базы от коллеги (JSON)">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                </button>
+                <input id="inputImportConfig" type="file" accept="application/json" class="hidden">
+
+                <button id="btnOpenAddSite" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs sm:text-sm font-medium text-slate-200 transition" title="Добавить свой сайт">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span class="hidden md:inline">Добавить</span>
+                </button>
+                <button id="btnOpenApiModal" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs sm:text-sm font-medium text-slate-200 transition relative" title="API-ключи Pexels / Pixabay">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                    <span class="hidden md:inline">API</span>
+                    <span id="apiActiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 absolute -top-0.5 -right-0.5"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Блок 1: Поисковая панель -->
+        <section class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-6 shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                <div class="lg:col-span-6">
+                    <label for="searchInput" class="flex items-center justify-between text-xs font-medium text-slate-400 mb-1.5">
+                        <span>Что ищем? (на русском или английском)</span>
+                        <span class="hidden sm:inline text-[11px] text-slate-500">Нажмите <kbd class="px-1 py-0.5 rounded bg-studio-bg border border-studio-border font-mono">/</kbd> для фокуса</span>
+                    </label>
+                    <div class="relative">
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input id="searchInput" type="text" placeholder="Например: весёлая музыка, город ночью, переходы..."
+                            class="w-full pl-11 pr-10 py-3 rounded-xl bg-studio-bg border border-studio-border text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition text-sm sm:text-base">
+                        <button id="btnClearSearch" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1" title="Очистить">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4">
+                    <label for="enQueryInput" class="flex items-center justify-between text-xs font-medium text-slate-400 mb-1.5">
+                        <span>Запрос для стоков (EN)</span>
+                        <span id="translateStatus" class="text-[11px] text-indigo-400">Автоперевод готов</span>
+                    </label>
+                    <input id="enQueryInput" type="text" placeholder="happy upbeat music"
+                        class="w-full px-3.5 py-3 rounded-xl bg-studio-bg border border-studio-border text-indigo-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition text-sm sm:text-base font-mono">
+                </div>
+
+                <div class="lg:col-span-2">
+                    <button id="btnRunSearch" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white keep-white font-semibold text-sm sm:text-base transition shadow-lg shadow-indigo-600/20 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        Найти
+                    </button>
+                </div>
+            </div>
+
+            <!-- Быстрые модификаторы EN-запроса -->
+            <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-500 mr-1">Уточнить EN:</span>
+                <div id="modifiersContainer" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Быстрые пресеты -->
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-500 mr-1">Пресеты:</span>
+                <div id="presetsContainer" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- История последних запросов -->
+            <div id="historyRow" class="hidden mt-3 pt-3 border-t border-studio-border/60 flex flex-wrap items-center gap-2">
+                <span class="text-xs text-slate-500 mr-1">История:</span>
+                <div id="historyContainer" class="flex flex-wrap gap-1.5"></div>
+                <button id="btnClearHistory" class="ml-auto text-[11px] text-slate-500 hover:text-rose-400 transition">Очистить</button>
+            </div>
+        </section>
+
+        <!-- Блок 2: Вкладки категорий и фильтры -->
+        <section class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div id="categoryTabs" class="flex flex-wrap gap-2"></div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-studio-panel border border-studio-border px-3 py-2 rounded-xl hover:border-slate-500 transition">
+                    <input id="filterCC0" type="checkbox" class="w-4 h-4 rounded accent-emerald-500 bg-studio-bg border-studio-border">
+                    <span class="text-xs font-medium text-slate-300">Только CC0</span>
+                </label>
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-studio-panel border border-studio-border px-3 py-2 rounded-xl hover:border-slate-500 transition">
+                    <input id="filterFav" type="checkbox" class="w-4 h-4 rounded accent-amber-400 bg-studio-bg border-studio-border">
+                    <span class="text-xs font-medium text-slate-300">Избранные</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Переключатель режимов отображения -->
+        <div class="flex items-center justify-between flex-wrap gap-3 border-b border-studio-border pb-3">
+            <div class="inline-flex p-1 rounded-xl bg-studio-panel border border-studio-border">
+                <button data-view="both" class="view-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-indigo-600 text-white keep-white">Всё вместе</button>
+                <button data-view="sites" class="view-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-400 hover:text-white">База стоков</button>
+                <button data-view="live" class="view-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-400 hover:text-white">Живой предпросмотр</button>
+            </div>
+            <div id="activeQueryBadge" class="text-xs text-slate-400">
+                Текущий запрос: <span class="text-indigo-300 font-mono font-medium">—</span>
+            </div>
+        </div>
+
+        <!-- Блок 3: Живой предпросмотр -->
+        <section id="livePreviewSection" class="space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base sm:text-lg font-semibold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Живой предпросмотр прямо здесь
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Openverse (без ключей) + Pexels/Pixabay (по ключам). Видео играет при наведении.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Аудио-фильтры Openverse -->
+                    <div id="audioFiltersBar" class="flex flex-wrap items-center gap-2 mr-1">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs text-slate-300">
+                            <input id="liveAudioCC0" type="checkbox" class="w-3.5 h-3.5 rounded accent-emerald-500">
+                            <span>CC0</span>
+                        </label>
+                        <select id="liveAudioLength" class="px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                            <option value="all">Любая длина</option>
+                            <option value="sfx">SFX (&lt;30с)</option>
+                            <option value="music">Треки (&gt;30с)</option>
+                        </select>
+                    </div>
+
+                    <button data-live-type="audio" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition">Музыка / SFX</button>
+                    <button data-live-type="images" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Фото</button>
+                    <button data-live-type="video" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Видео (API)</button>
+                </div>
+            </div>
+
+            <div id="liveResultsContainer" class="bg-studio-panel border border-studio-border rounded-2xl p-4 sm:p-5 min-h-[140px]">
+                <div class="text-center py-8 text-slate-400 text-sm">
+                    Введите запрос выше и нажмите <span class="text-white font-medium">«Найти»</span> (или кликните на пресет), чтобы прослушать треки и посмотреть превью прямо здесь.
+                </div>
+            </div>
+        </section>
+
+        <!-- Блок 4: Мультипоиск по базе -->
+        <section id="multiSearchSection" class="space-y-4">
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <!-- Верхняя строка: фильтр и массовые кнопки -->
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-semibold text-white mr-1">Мультипоиск по базе</h2>
+                        <input id="siteFilterInput" type="text" placeholder="Фильтр по сайту..."
+                            class="px-3 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-40 sm:w-44">
+                        <button id="btnSelectAll" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-medium text-slate-300 transition">Выбрать все</button>
+                        <button id="btnDeselectAll" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-medium text-slate-300 transition">Снять выбор</button>
+                        <button id="btnToggleCompact" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-medium text-slate-300 transition" title="Переключить плотность карточек">Компактно</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnCopyLinks" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs sm:text-sm font-medium text-slate-200 transition">
+                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                            Скопировать ссылки
+                        </button>
+                        <button id="btnOpenSelected" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-semibold text-white keep-white transition shadow-lg shadow-indigo-600/20">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            Открыть выбранные (<span id="selectedCount">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Нижняя строка: быстрые профили выбора (Сеты) -->
+                <div class="pt-2.5 border-t border-studio-border/60 flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 mr-1">Быстрые сеты:</span>
+                    <div id="siteSetsContainer" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <div id="sitesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- Подвал с подсказкой по горячим клавишам -->
+    <footer class="border-t border-studio-border mt-10 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 space-y-1.5">
+            <p>Горячие клавиши: <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">/</kbd> или <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Ctrl+K</kbd> — поиск • <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Пробел</kbd> — пауза/плей трека • <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Alt+1..6</kbd> — категории</p>
+            <p>StockHub — автономный инструмент для видеомонтажёров. Настройки, подборка и свои сайты хранятся локально в браузере.</p>
+        </div>
+    </footer>
+
+    <!-- Кнопка «Наверх» -->
+    <button id="btnScrollTop" class="hidden fixed bottom-5 left-5 z-40 p-3 rounded-xl bg-studio-panel/90 hover:bg-indigo-600 border border-studio-border text-slate-300 hover:text-white keep-white shadow-xl backdrop-blur-md transition" title="Наверх">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+    </button>
+
+    <!-- Модальное окно: Подборка проекта (Корзина) -->
+    <div id="modalCart" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-xl w-full p-6 shadow-2xl animate-fade-in flex flex-col max-h-[85vh]">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-white">Подборка проекта</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Сохранённые треки, фото и футажи из живого предпросмотра.</p>
+                </div>
+                <button class="close-modal text-slate-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div id="cartItemsList" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+            <div class="pt-4 mt-4 border-t border-studio-border flex flex-wrap items-center justify-between gap-2">
+                <button id="btnClearCart" class="text-xs text-rose-400 hover:text-rose-300 transition">Очистить подборку</button>
+                <div class="flex flex-wrap gap-2">
+                    <button id="btnCopyCartCredits" class="px-3.5 py-2 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs font-medium text-slate-200 transition">Скопировать титры</button>
+                    <button id="btnCopyCartLinks" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white keep-white transition">Скопировать ссылки</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Добавить свой сайт -->
+    <div id="modalAddSite" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-white">Добавить сайт в базу</h3>
+                <button class="close-modal text-slate-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="formAddSite" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Название сайта</label>
+                    <input id="customSiteName" type="text" required placeholder="Например: FreeStockMusic"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-white text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Категория</label>
+                    <select id="customSiteCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-white text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="video">Видео</option>
+                        <option value="photo">Фото</option>
+                        <option value="audio">Музыка и SFX</option>
+                        <option value="templates">Premiere & AE</option>
+                        <option value="graphics">Графика и шрифты</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Шаблон URL поиска (используйте <code class="text-indigo-400">{query}</code>)</label>
+                    <input id="customSiteUrl" type="url" required placeholder="https://example.com/search?q={query}"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-white text-sm font-mono focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Краткое описание</label>
+                    <input id="customSiteDesc" type="text" placeholder="Бесплатные треки и звуки..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-white text-sm focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Лицензия</label>
+                    <select id="customSiteLicense" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-white text-sm focus:outline-none focus:border-indigo-500">
+                        <option value="cc0">Без указания автора / CC0</option>
+                        <option value="attr">Нужно указать автора</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="close-modal px-4 py-2 rounded-xl bg-studio-card hover:bg-studio-hover text-sm text-slate-300 transition">Отмена</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white keep-white transition">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно: API-ключи -->
+    <div id="modalApiKeys" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-semibold text-white">API-ключи (опционально)</h3>
+                <button class="close-modal text-slate-400 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                Openverse работает сразу без ключей. Если добавить бесплатные API-ключи от <strong>Pexels</strong> или <strong>Pixabay</strong>, в блоке «Живой предпросмотр» появятся 4K-видео и фото. Ключи хранятся только в вашем браузере и не попадают в Экспорт JSON.
+            </p>
+            <form id="formApiKeys" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Pexels API Key</label>
+                    <input id="inputPexelsKey" type="password" placeholder="Вставьте ключ Pexels..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-white text-sm font-mono focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Pixabay API Key</label>
+                    <input id="inputPixabayKey" type="password" placeholder="Вставьте ключ Pixabay..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-studio-bg border border-studio-border text-white text-sm font-mono focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="close-modal px-4 py-2 rounded-xl bg-studio-card hover:bg-studio-hover text-sm text-slate-300 transition">Закрыть</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white keep-white transition">Сохранить ключи</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Уведомления (Toast) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <script>
+        /**
+         * 1. СЛОВАРЬ RU -> EN, МОДИФИКАТОРЫ, ПРЕСЕТЫ И СЕТЫ
+         */
+        const RU_EN_DICT = {
+            'весёлая музыка': 'happy upbeat music', 'веселая музыка': 'happy upbeat music',
+            'грустная музыка': 'sad emotional piano music', 'кинематографичный бит': 'cinematic epic beat',
+            'кинематографичная музыка': 'cinematic epic trailer music', 'эпичная музыка': 'epic orchestral music',
+            'корпоратив': 'corporate upbeat background', 'корпоративная музыка': 'corporate inspiring music',
+            'фоновая музыка': 'background ambient music', 'энергичная музыка': 'energetic sport rock music',
+            'спокойная музыка': 'calm chill lofi music', 'лоуфай': 'lofi chill beats',
+            'бит': 'hip hop beat', 'электронная музыка': 'electronic synthwave music',
+            'рок': 'rock guitar music', 'джаз': 'jazz lounge music', 'акустика': 'acoustic guitar music',
+            'пианино': 'piano emotional music', 'рождество': 'christmas holiday music',
+            'новый год': 'new year festive music', 'трейлер': 'cinematic trailer',
+            'интро': 'intro logo music', 'влог': 'vlog upbeat music', 'путешествия': 'travel adventure',
+            'спорт': 'sport fitness action', 'мотивация': 'motivational inspiring',
+            'напряжение': 'suspense tension dark', 'хоррор': 'horror scary dark',
+            'комедия': 'comedy funny quirky', 'романтика': 'romantic love',
+            'звук удара': 'hit impact punch sfx', 'удар': 'impact hit', 'вспышка': 'flash camera shutter',
+            'свист': 'whoosh transition', 'переход звук': 'whoosh swoosh transition',
+            'клик': 'click button ui', 'уведомление': 'notification chime pop',
+            'дождь': 'rain storm', 'гром': 'thunder storm', 'ветер': 'wind ambience',
+            'огонь': 'fire crackle', 'вода': 'water splash', 'аплодисменты': 'applause crowd',
+            'смех': 'laugh crowd', 'шаги': 'footsteps', 'машина': 'car engine drive',
+            'город шум': 'city traffic ambience', 'лес': 'forest birds nature',
+            'море': 'ocean waves beach', 'звонок': 'bell ring phone', 'глитч': 'glitch digital distortion',
+            'лазер': 'laser sci fi', 'взрыв': 'explosion boom', 'печатание': 'typing keyboard',
+            'город ночью': 'city night neon', 'город': 'city urban skyline',
+            'природа': 'nature landscape forest', 'горы': 'mountains aerial drone',
+            'океан': 'ocean sea waves', 'закат': 'sunset golden hour', 'рассвет': 'sunrise morning',
+            'космос': 'space galaxy stars', 'небо': 'sky clouds timelapse', 'люди': 'people lifestyle',
+            'бизнес': 'business office meeting', 'офис': 'office work laptop',
+            'технологии': 'technology futuristic abstract', 'еда': 'food cooking coffee',
+            'кофе': 'coffee cafe', 'автомобиль': 'car driving road', 'дорога': 'road highway aerial',
+            'дрон': 'aerial drone view', 'таймлапс': 'timelapse', 'замедленная съемка': 'slow motion',
+            'абстракция': 'abstract background', 'неон': 'neon cyberpunk', 'дым': 'smoke fog overlay',
+            'частицы': 'particles dust bokeh', 'боке': 'bokeh lights',
+            'титры': 'titles lower thirds', 'нижняя треть': 'lower third', 'переходы': 'transitions',
+            'оверлеи': 'overlays light leaks', 'блики': 'light leaks lens flare',
+            'логотип': 'logo reveal intro', 'слайдшоу': 'slideshow gallery',
+            'инфографика': 'infographics charts', 'подписка': 'subscribe youtube button',
+            'соцсети': 'social media instagram', 'текст': 'text animation typography',
+            'эффекты': 'vfx effects', 'плёнка': 'film grain vintage vhs', 'пленка': 'film grain vintage vhs',
+            'рамка': 'frame border', 'шрифт': 'font typography', 'иконки': 'icons vector'
+        };
+
+        const QUERY_MODIFIERS = ['4k', 'loop', 'alpha', 'sfx', 'mogrt', 'no vocals', 'slow motion', 'overlay'];
+
+        const PRESETS = [
+            { label: 'Весёлая музыка', ru: 'весёлая музыка', en: 'happy upbeat music', cat: 'audio', live: 'audio' },
+            { label: 'Кинематографичный бит', ru: 'кинематографичный бит', en: 'cinematic epic beat', cat: 'audio', live: 'audio' },
+            { label: 'Лоуфай / Фон', ru: 'лоуфай', en: 'lofi chill background', cat: 'audio', live: 'audio' },
+            { label: 'Корпоратив', ru: 'корпоратив', en: 'corporate upbeat', cat: 'audio', live: 'audio' },
+            { label: 'SFX / Whoosh', ru: 'переход звук', en: 'whoosh transition sfx', cat: 'audio', live: 'audio' },
+            { label: 'Удары / Impacts', ru: 'звук удара', en: 'cinematic hit impact sfx', cat: 'audio', live: 'audio' },
+            { label: 'UI / Клики', ru: 'клик', en: 'ui click pop notification sfx', cat: 'audio', live: 'audio' },
+            { label: '4K Город', ru: 'город ночью', en: 'city night 4k', cat: 'video', live: 'video' },
+            { label: 'Природа / Дрон', ru: 'горы', en: 'nature aerial drone 4k', cat: 'video', live: 'video' },
+            { label: 'Офис / Бизнес', ru: 'офис', en: 'business office laptop', cat: 'video', live: 'video' },
+            { label: 'Абстракция / Неон', ru: 'неон', en: 'abstract neon background loop', cat: 'video', live: 'video' },
+            { label: 'Титры / Lower Thirds', ru: 'титры', en: 'titles lower thirds', cat: 'templates', live: 'images' },
+            { label: 'Переходы', ru: 'переходы', en: 'transitions', cat: 'templates', live: 'video' },
+            { label: 'Оверлеи / Блики', ru: 'блики', en: 'light leaks overlay', cat: 'templates', live: 'video' },
+            { label: 'Плёнка / VHS', ru: 'плёнка', en: 'film grain vintage vhs overlay', cat: 'templates', live: 'video' },
+            { label: 'SVG Иконки', ru: 'иконки', en: 'minimal icons', cat: 'graphics', live: 'images' },
+            { label: 'Шрифты', ru: 'шрифт', en: 'sans serif cyrillic', cat: 'graphics', live: 'images' },
+            { label: '3D Текстуры', ru: 'текстуры', en: 'paper grunge texture', cat: 'graphics', live: 'images' }
+        ];
+
+        const SITE_SETS = [
+            { label: '4K B-roll', cat: 'video', ids: ['pexels-video', 'pixabay-video', 'coverr', 'mixkit-video'] },
+            { label: 'Срочно SFX', cat: 'audio', ids: ['mixkit-sfx', 'pixabay-sfx', '99sounds', 'orangefreesounds'] },
+            { label: 'Музыка CC0', cat: 'audio', ids: ['mixkit-music', 'pixabay-music', 'freepd'] },
+            { label: 'Титры и PR/AE', cat: 'templates', ids: ['mixkit-pr', 'mixkit-ae', 'texturelabs', 'enchanted', 'rocketstock'] },
+            { label: 'Графика и шрифты', cat: 'graphics', ids: ['svgrepo', 'lucide', 'polyhaven', 'google-fonts'] }
+        ];
+
+        /**
+         * 2. БАЗА БЕСПЛАТНЫХ СТОКОВ БЕЗ РЕГИСТРАЦИИ
+         */
+        const DEFAULT_SITES = [
+            { id: 'pexels-video', name: 'Pexels Video', category: 'video', desc: 'Огромная база 4K-футажей, моментальное скачивание.', license: 'cc0', urlTemplate: 'https://www.pexels.com/search/videos/{query}/', homeUrl: 'https://www.pexels.com/videos/' },
+            { id: 'pixabay-video', name: 'Pixabay Video', category: 'video', desc: 'Бесплатные видеофутажи, таймлапсы и фоны в HD/4K.', license: 'cc0', urlTemplate: 'https://pixabay.com/videos/search/{query}/', homeUrl: 'https://pixabay.com/videos/' },
+            { id: 'coverr', name: 'Coverr', category: 'video', desc: 'Кинематографичные футажи для фонов и перебивок.', license: 'cc0', urlTemplate: 'https://coverr.co/s?q={query}' },
+            { id: 'mixkit-video', name: 'Mixkit Video', category: 'video', desc: 'Проект от Envato: качественные клипы без водяных знаков.', license: 'cc0', urlTemplate: 'https://mixkit.co/free-stock-video/{query_dash}/', homeUrl: 'https://mixkit.co/free-stock-video/' },
+            { id: 'lifeofvids', name: 'Life of Vids', category: 'video', desc: 'Бесплатные видеоклипы и лупы без ограничений.', license: 'cc0', urlTemplate: 'https://www.lifeofvids.com/?s={query}' },
+            { id: 'dareful', name: 'Dareful', category: 'video', desc: 'Отборные 4K-футажи с дронов и природы.', license: 'attr', urlTemplate: 'https://dareful.com/?s={query}' },
+            { id: 'mazwai', name: 'Mazwai', category: 'video', desc: 'Атмосферные и кинематографичные видеоклипы.', license: 'attr', urlTemplate: 'https://mazwai.com/stock-video-footage/{query_dash}', homeUrl: 'https://mazwai.com/' },
+            { id: 'vidsplay', name: 'Vidsplay', category: 'video', desc: 'Еженедельно обновляемые HD-футажи в один клик.', license: 'attr', urlTemplate: 'https://www.vidsplay.com/?s={query}' },
+            { id: 'splitshire-vid', name: 'SplitShire Video', category: 'video', desc: 'Авторские короткие видеофутажи для коммерции.', license: 'cc0', urlTemplate: 'https://www.splitshire.com/?s={query}' },
+            { id: 'isorepublic-vid', name: 'ISO Republic Video', category: 'video', desc: 'Высококачественные CC0-видео без указания автора.', license: 'cc0', urlTemplate: 'https://isorepublic.com/?s={query}' },
+            { id: 'videezy', name: 'Videezy', category: 'video', desc: 'Большой каталог футажей и моушн-фонов.', license: 'attr', urlTemplate: 'https://www.videezy.com/free-video/{query_dash}', homeUrl: 'https://www.videezy.com/' },
+            { id: 'nasa-media', name: 'NASA Media', category: 'video', desc: 'Космос, запуски и Земля с орбиты в общественном достоянии.', license: 'cc0', urlTemplate: 'https://images.nasa.gov/search?q={query}&media=video', homeUrl: 'https://images.nasa.gov/' },
+            { id: 'archive-prelinger', name: 'Prelinger Archives', category: 'video', desc: 'Огромный архив винтажной и ретро-хроники XX века.', license: 'cc0', urlTemplate: 'https://archive.org/details/prelinger?tab=collection&query={query}', homeUrl: 'https://archive.org/details/prelinger' },
+
+            { id: 'unsplash', name: 'Unsplash', category: 'photo', desc: 'Эталонная база бесплатных фотографий высокого разрешения.', license: 'cc0', urlTemplate: 'https://unsplash.com/s/photos/{query_dash}', homeUrl: 'https://unsplash.com/' },
+            { id: 'pexels-photo', name: 'Pexels Photo', category: 'photo', desc: 'Тысячи современных фото для превью и обложек.', license: 'cc0', urlTemplate: 'https://www.pexels.com/search/{query}/', homeUrl: 'https://www.pexels.com/' },
+            { id: 'pixabay-photo', name: 'Pixabay Photo', category: 'photo', desc: 'Фото, векторная графика и иллюстрации без прав.', license: 'cc0', urlTemplate: 'https://pixabay.com/images/search/{query}/', homeUrl: 'https://pixabay.com/' },
+            { id: 'burst', name: 'Burst by Shopify', category: 'photo', desc: 'Фотографии для бизнеса, блогов и рекламы.', license: 'cc0', urlTemplate: 'https://www.shopify.com/stock-photos/photos/search?q={query}', homeUrl: 'https://www.shopify.com/stock-photos' },
+            { id: 'isorepublic-photo', name: 'ISO Republic Photo', category: 'photo', desc: 'Кураторская подборка CC0-фотографий.', license: 'cc0', urlTemplate: 'https://isorepublic.com/?s={query}' },
+            { id: 'splitshire-photo', name: 'SplitShire Photo', category: 'photo', desc: 'Атмосферные авторские фото без ограничений.', license: 'cc0', urlTemplate: 'https://www.splitshire.com/?s={query}' },
+
+            { id: 'mixkit-music', name: 'Mixkit Music', category: 'audio', desc: 'Готовые треки для YouTube и монтажа в один клик.', license: 'cc0', urlTemplate: 'https://mixkit.co/free-stock-music/?q={query}', homeUrl: 'https://mixkit.co/free-stock-music/' },
+            { id: 'mixkit-sfx', name: 'Mixkit SFX', category: 'audio', desc: 'Чистые звуковые эффекты: переходы, UI, природа.', license: 'cc0', urlTemplate: 'https://mixkit.co/free-sound-effects/{query_dash}/', homeUrl: 'https://mixkit.co/free-sound-effects/' },
+            { id: 'pixabay-music', name: 'Pixabay Music', category: 'audio', desc: 'Огромная библиотека фоновой музыки без отчислений.', license: 'cc0', urlTemplate: 'https://pixabay.com/music/search/{query}/', homeUrl: 'https://pixabay.com/music/' },
+            { id: 'pixabay-sfx', name: 'Pixabay SFX', category: 'audio', desc: 'Тысячи бесплатных звуковых эффектов в MP3.', license: 'cc0', urlTemplate: 'https://pixabay.com/sound-effects/search/{query}/', homeUrl: 'https://pixabay.com/sound-effects/' },
+            { id: 'freepd', name: 'FreePD', category: 'audio', desc: 'Музыка в общественном достоянии (CC0) — скачивание в 1 клик.', license: 'cc0', urlTemplate: 'https://freepd.com/', homeUrl: 'https://freepd.com/' },
+            { id: 'orangefreesounds', name: 'Orange Free Sounds', category: 'audio', desc: 'Бесплатные SFX, лупы и фоновая музыка без регистрации.', license: 'attr', urlTemplate: 'https://orangefreesounds.com/?s={query}' },
+            { id: 'chosic', name: 'Chosic', category: 'audio', desc: 'Удобный поиск бесплатной музыки по настроению.', license: 'attr', urlTemplate: 'https://www.chosic.com/free-music/all/?keyword={query}', homeUrl: 'https://www.chosic.com/free-music/all/' },
+            { id: 'soundbible', name: 'SoundBible', category: 'audio', desc: 'Классический архив звуковых эффектов WAV/MP3.', license: 'attr', urlTemplate: 'https://soundbible.com/suggest.php?q={query}&x=0&y=0', homeUrl: 'https://soundbible.com/' },
+            { id: '99sounds', name: '99Sounds', category: 'audio', desc: 'Профессиональные паки SFX от саунд-дизайнеров.', license: 'cc0', urlTemplate: 'https://99sounds.org/?s={query}' },
+            { id: 'silverman', name: 'Silverman Sound', category: 'audio', desc: 'Качественная музыка для видео (нужно указать автора).', license: 'attr', urlTemplate: 'https://www.silvermansound.com/?s={query}' },
+            { id: 'bensound', name: 'Bensound', category: 'audio', desc: 'Популярные корпоративные и влоговые треки.', license: 'attr', urlTemplate: 'https://www.bensound.com/royalty-free-music?search={query}', homeUrl: 'https://www.bensound.com/royalty-free-music' },
+            { id: 'incompetech', name: 'Incompetech', category: 'audio', desc: 'Огромный каталог музыки Кевина Маклауда.', license: 'attr', urlTemplate: 'https://incompetech.com/music/royalty-free/music.html', homeUrl: 'https://incompetech.com/music/royalty-free/music.html' },
+            { id: 'fma', name: 'Free Music Archive', category: 'audio', desc: 'Независимая музыка под лицензиями Creative Commons.', license: 'attr', urlTemplate: 'https://freemusicarchive.org/search?quicksearch={query}', homeUrl: 'https://freemusicarchive.org/' },
+
+            { id: 'mixkit-pr', name: 'Mixkit Premiere Pro', category: 'templates', desc: 'Бесплатные MOGRT-титры, переходы и эффекты.', license: 'cc0', urlTemplate: 'https://mixkit.co/free-premiere-pro-templates/?q={query}', homeUrl: 'https://mixkit.co/free-premiere-pro-templates/' },
+            { id: 'mixkit-ae', name: 'Mixkit After Effects', category: 'templates', desc: 'Готовые проекты интро, логотипов и титров для AE.', license: 'cc0', urlTemplate: 'https://mixkit.co/free-after-effects-templates/?q={query}', homeUrl: 'https://mixkit.co/free-after-effects-templates/' },
+            { id: 'texturelabs', name: 'Texturelabs', category: 'templates', desc: 'Бесплатные текстуры, оверлеи, пыль, бумага и плёнка.', license: 'cc0', urlTemplate: 'https://texturelabs.org/?s={query}' },
+            { id: '911templates', name: '911Templates', category: 'templates', desc: 'Бесплатные шаблоны титров, переходов и слайдшоу.', license: 'cc0', urlTemplate: 'https://911templates.com/?s={query}' },
+            { id: 'enchanted', name: 'Enchanted Media', category: 'templates', desc: 'Оверлеи (VHS, дождь, блики) и MOGRT-шаблоны.', license: 'cc0', urlTemplate: 'https://enchanted.media/?s={query}' },
+            { id: 'videezy-tpl', name: 'Videezy Templates', category: 'templates', desc: 'Шаблоны для After Effects и Premiere Pro.', license: 'attr', urlTemplate: 'https://www.videezy.com/after-effects-templates/{query_dash}', homeUrl: 'https://www.videezy.com/after-effects-templates' },
+            { id: 'velosofy', name: 'Velosofy', category: 'templates', desc: 'Интро, аутро и переходы от сообщества монтажёров.', license: 'attr', urlTemplate: 'https://www.velosofy.com/search?q={query}' },
+            { id: 'rocketstock', name: 'RocketStock Freebies', category: 'templates', desc: 'Бесплатные паки бликов, титров и оверлеев.', license: 'cc0', urlTemplate: 'https://www.rocketstock.com/?s={query}' },
+            { id: 'cinecom', name: 'Cinecom Downloads', category: 'templates', desc: 'Пресеты, LUTs и переходы от канала Cinecom.', license: 'cc0', urlTemplate: 'https://www.cinecom.net/?s={query}' },
+
+            { id: 'svgrepo', name: 'SVG Repo', category: 'graphics', desc: '500 000+ бесплатных SVG-векторов и иконок.', license: 'cc0', urlTemplate: 'https://www.svgrepo.com/vectors/{query_dash}/', homeUrl: 'https://www.svgrepo.com/' },
+            { id: 'lucide', name: 'Lucide Icons', category: 'graphics', desc: 'Чистые минималистичные SVG-иконки для моушн-графики.', license: 'cc0', urlTemplate: 'https://lucide.dev/icons/?search={query}', homeUrl: 'https://lucide.dev/icons/' },
+            { id: 'reshot', name: 'Reshot', category: 'graphics', desc: 'Бесплатные SVG-иконки, иллюстрации и графика.', license: 'cc0', urlTemplate: 'https://www.reshot.com/search/{query}/', homeUrl: 'https://www.reshot.com/' },
+            { id: 'polyhaven', name: 'Poly Haven', category: 'graphics', desc: 'CC0-текстуры, HDRI-карты и 3D-модели без регистрации.', license: 'cc0', urlTemplate: 'https://polyhaven.com/all?s={query}', homeUrl: 'https://polyhaven.com/' },
+            { id: 'google-fonts', name: 'Google Fonts', category: 'graphics', desc: 'Бесплатные шрифты (включая кириллицу) для титров.', license: 'cc0', urlTemplate: 'https://fonts.google.com/?query={query}', homeUrl: 'https://fonts.google.com/' }
+        ];
+
+        const CATEGORIES = [
+            { id: 'all', label: 'Все' },
+            { id: 'video', label: 'Видео' },
+            { id: 'photo', label: 'Фото' },
+            { id: 'audio', label: 'Музыка и SFX' },
+            { id: 'templates', label: 'Premiere & AE' },
+            { id: 'graphics', label: 'Графика и шрифты' }
+        ];
+
+        const CATEGORY_LABELS = { video: 'Видео', photo: 'Фото', audio: 'Аудио', templates: 'PR / AE', graphics: 'Графика' };
+
+        /**
+         * 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И LOCALSTORAGE
+         */
+        const STORAGE_KEYS = {
+            FAVS: 'stockhub_favs_v1',
+            CUSTOM_SITES: 'stockhub_custom_sites_v1',
+            HISTORY: 'stockhub_history_v1',
+            API_KEYS: 'stockhub_api_keys_v1',
+            THEME: 'stockhub_theme_v1',
+            CART: 'stockhub_cart_v1'
+        };
+
+        let state = {
+            rawQuery: '',
+            enQuery: '',
+            siteFilter: '',
+            activeCategory: 'all',
+            viewMode: 'both',
+            liveType: 'audio',
+            livePage: 1,
+            liveAudioCC0: false,
+            liveAudioLength: 'all',
+            compactMode: false,
+            filterCC0: false,
+            filterFav: false,
+            selectedSiteIds: new Set(['mixkit-music', 'pixabay-music', 'pexels-video', 'unsplash']),
+            favorites: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS) || '[]')),
+            customSites: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_SITES) || '[]'),
+            history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'),
+            apiKeys: JSON.parse(localStorage.getItem(STORAGE_KEYS.API_KEYS) || '{"pexels":"","pixabay":""}'),
+            cart: JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || '[]')
+        };
+
+        let translateTimer = null;
+        let translateReqId = 0;
+        let liveAbortController = null;
+        let lastPlayedAudio = null;
+
+        function getAllSites() { return [...DEFAULT_SITES, ...state.customSites]; }
+
+        /**
+         * 4. УТИЛИТЫ: ESCAPE, ПЕРЕВОДЧИК, URL-СИНХРОНИЗАЦИЯ, CLIPBOARD, TOAST
+         */
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function formatCredit(item) {
+            const title = item.title || 'Без названия';
+            const creator = item.creator || 'Unknown';
+            const license = item.license || 'CC';
+            return `«${title}» by ${creator} (${license}) — ${item.url}`;
+        }
+
+        function syncUrlParams() {
+            const params = new URLSearchParams();
+            if (state.rawQuery.trim()) params.set('q', state.rawQuery.trim());
+            if (state.enQuery.trim() && state.enQuery.trim() !== state.rawQuery.trim()) params.set('en', state.enQuery.trim());
+            if (state.activeCategory !== 'all') params.set('cat', state.activeCategory);
+            if (state.liveType !== 'audio') params.set('live', state.liveType);
+            const qs = params.toString();
+            const newUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+            try { history.replaceState(null, '', newUrl); } catch { /* file:// */ }
+        }
+
+        function translateLocal(input) {
+            const clean = input.trim().toLowerCase();
+            if (!clean) return { text: '', fromDict: false };
+            if (RU_EN_DICT[clean]) return { text: RU_EN_DICT[clean], fromDict: true };
+
+            let result = clean;
+            const sortedKeys = Object.keys(RU_EN_DICT).sort((a, b) => b.length - a.length);
+            let matched = false;
+            for (const key of sortedKeys) {
+                if (result.includes(key)) {
+                    result = result.replace(key, RU_EN_DICT[key]);
+                    matched = true;
+                }
+            }
+            return { text: matched ? result.replace(/\s+/g, ' ').trim() : input.trim(), fromDict: matched };
+        }
+
+        async function translateOnlineFallback(text, reqId) {
+            const statusEl = document.getElementById('translateStatus');
+            const enInput = document.getElementById('enQueryInput');
+            statusEl.textContent = 'Переводим онлайн...';
+            statusEl.className = 'text-[11px] text-sky-500';
+
+            try {
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ru|en`);
+                if (!res.ok) throw new Error('Translate API error');
+                const data = await res.json();
+                if (reqId !== translateReqId) return;
+
+                const translated = data?.responseData?.translatedText?.trim();
+                if (translated && !/[а-яё]/i.test(translated)) {
+                    state.enQuery = translated.toLowerCase();
+                    enInput.value = state.enQuery;
+                    statusEl.textContent = 'Переведено онлайн (RU → EN)';
+                    statusEl.className = 'text-[11px] text-emerald-500';
+                    renderModifiers();
+                    renderSitesGrid();
+                    syncUrlParams();
+                } else {
+                    statusEl.textContent = 'Уточните запрос на EN';
+                    statusEl.className = 'text-[11px] text-amber-500';
+                }
+            } catch {
+                if (reqId !== translateReqId) return;
+                statusEl.textContent = 'Онлайн-перевод недоступен';
+                statusEl.className = 'text-[11px] text-slate-500';
+            }
+        }
+
+        function buildSearchUrl(site, query) {
+            const q = (query || '').trim();
+            if (!q) {
+                if (site.homeUrl) return site.homeUrl;
+                try { return new URL(site.urlTemplate.replace(/\{query(_dash)?\}/g, 'test')).origin; }
+                catch { return site.urlTemplate; }
+            }
+            const encoded = encodeURIComponent(q);
+            const slug = q.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '-');
+            const dashed = encodeURIComponent(slug || q);
+            return site.urlTemplate.replace(/\{query\}/g, encoded).replace(/\{query_dash\}/g, dashed);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const colors = {
+                info: 'bg-studio-panel border-indigo-500/50 text-slate-200',
+                success: 'bg-emerald-950/90 border-emerald-500/50 text-emerald-100 keep-white',
+                warn: 'bg-amber-950/90 border-amber-500/50 text-amber-100 keep-white',
+                error: 'bg-rose-950/90 border-rose-500/50 text-rose-100 keep-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-medium animate-fade-in flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        async function copyTextToClipboard(text, successMsg = 'Скопировано в буфер обмена!') {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    showToast(successMsg, 'success');
+                    return;
+                }
+            } catch { /* фолбэк */ }
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch {
+                showToast('Не удалось скопировать.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        /**
+         * 5. ПОДБОРКА ПРОЕКТА (КОРЗИНА)
+         */
+        function saveCart() {
+            localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
+            document.getElementById('cartCountBadge').textContent = state.cart.length;
+        }
+
+        function addToCart(item) {
+            if (state.cart.some(c => c.url === item.url)) {
+                showToast('Уже есть в подборке проекта.', 'info');
+                return;
+            }
+            state.cart.unshift(item);
+            saveCart();
+            showToast(`Добавлено в подборку: «${item.title}»`, 'success');
+        }
+
+        function renderCartModal() {
+            const list = document.getElementById('cartItemsList');
+            if (!state.cart.length) {
+                list.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Подборка пока пуста. Нажимайте «+ В подборку» на треках, фото или видео в живом предпросмотре.</div>`;
+                return;
+            }
+            list.innerHTML = state.cart.map((item, idx) => `
+                <div class="bg-studio-card border border-studio-border rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-studio-bg text-indigo-300 border border-studio-border uppercase">${escapeHtml(item.type)}</span>
+                            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm font-medium text-white hover:text-indigo-400 truncate">${escapeHtml(item.title)}</a>
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(item.creator || 'Автор не указан')} • ${escapeHtml(item.license || 'CC')}</div>
+                    </div>
+                    <button data-cart-del="${idx}" class="cart-del-btn p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-studio-bg transition shrink-0" title="Удалить">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('.cart-del-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.cart.splice(Number(btn.dataset.cartDel), 1);
+                    saveCart();
+                    renderCartModal();
+                });
+            });
+        }
+
+        /**
+         * 6. ОТРИСОВКА ИНТЕРФЕЙСА
+         */
+        function renderSiteSets() {
+            const container = document.getElementById('siteSetsContainer');
+            container.innerHTML = SITE_SETS.map((s, idx) => `
+                <button data-set-idx="${idx}" class="site-set-btn px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-indigo-600/20 border border-studio-border hover:border-indigo-500/50 text-xs text-slate-300 hover:text-indigo-300 transition">
+                    ${escapeHtml(s.label)}
+                </button>
+            `).join('');
+
+            container.querySelectorAll('.site-set-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const set = SITE_SETS[btn.dataset.setIdx];
+                    state.activeCategory = set.cat;
+                    state.selectedSiteIds = new Set(set.ids);
+                    renderCategoryTabs();
+                    renderSitesGrid();
+                    syncUrlParams();
+                    showToast(`Выбран сет «${set.label}» (${set.ids.length} стоков)`, 'info');
+                });
+            });
+        }
+
+        function renderModifiers() {
+            const container = document.getElementById('modifiersContainer');
+            const current = (state.enQuery || '').toLowerCase();
+            container.innerHTML = QUERY_MODIFIERS.map(mod => {
+                const regex = new RegExp(`(^|\\s)${mod.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i');
+                const active = regex.test(current);
+                return `
+                    <button data-mod="${escapeHtml(mod)}" class="mod-btn px-2 py-0.5 rounded-md text-[11px] font-mono border transition ${
+                        active ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300' : 'bg-studio-bg border-studio-border text-slate-400 hover:text-white hover:border-slate-500'
+                    }">+${escapeHtml(mod)}</button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('.mod-btn').forEach(btn => {
+                btn.addEventListener('click', () => toggleModifier(btn.dataset.mod));
+            });
+        }
+
+        function toggleModifier(mod) {
+            const enInput = document.getElementById('enQueryInput');
+            const current = enInput.value.trim();
+            const regex = new RegExp(`(^|\\s)${mod.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'i');
+            const next = regex.test(current)
+                ? current.replace(regex, '').replace(/\s+/g, ' ').trim()
+                : (current ? `${current} ${mod}` : mod);
+            enInput.value = next;
+            state.enQuery = next;
+            renderModifiers();
+            renderSitesGrid();
+            syncUrlParams();
+        }
+
+        function renderPresets() {
+            const container = document.getElementById('presetsContainer');
+            container.innerHTML = PRESETS.map((p, idx) => `
+                <button data-preset-idx="${idx}" class="preset-btn px-2.5 py-1 rounded-lg bg-studio-card hover:bg-indigo-600/15 hover:border-indigo-500/50 border border-studio-border text-xs text-slate-300 hover:text-indigo-300 transition">
+                    ${escapeHtml(p.label)}
+                </button>
+            `).join('');
+
+            container.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const p = PRESETS[btn.dataset.presetIdx];
+                    document.getElementById('searchInput').value = p.ru;
+                    document.getElementById('enQueryInput').value = p.en;
+                    document.getElementById('btnClearSearch').classList.remove('hidden');
+                    state.rawQuery = p.ru;
+                    state.enQuery = p.en;
+                    state.activeCategory = p.cat;
+                    state.liveType = p.live;
+                    updateLiveTypeButtons();
+                    renderModifiers();
+                    triggerSearch();
+                });
+            });
+        }
+
+        function renderHistory() {
+            const row = document.getElementById('historyRow');
+            const container = document.getElementById('historyContainer');
+            if (!state.history.length) { row.classList.add('hidden'); return; }
+            row.classList.remove('hidden');
+            container.innerHTML = state.history.map(item => `
+                <button data-ru="${encodeURIComponent(item.ru)}" data-en="${encodeURIComponent(item.en)}"
+                    class="hist-btn px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-studio-hover border border-studio-border text-xs text-slate-400 hover:text-white transition">
+                    ${escapeHtml(item.ru)}
+                </button>
+            `).join('');
+
+            container.querySelectorAll('.hist-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ru = decodeURIComponent(btn.dataset.ru);
+                    const en = decodeURIComponent(btn.dataset.en);
+                    document.getElementById('searchInput').value = ru;
+                    document.getElementById('enQueryInput').value = en;
+                    document.getElementById('btnClearSearch').classList.toggle('hidden', !ru);
+                    state.rawQuery = ru;
+                    state.enQuery = en;
+                    renderModifiers();
+                    triggerSearch();
+                });
+            });
+        }
+
+        function renderCategoryTabs() {
+            const allSites = getAllSites();
+            const container = document.getElementById('categoryTabs');
+            container.innerHTML = CATEGORIES.map((cat, idx) => {
+                const count = cat.id === 'all' ? allSites.length : allSites.filter(s => s.category === cat.id).length;
+                const isActive = state.activeCategory === cat.id;
+                return `
+                    <button data-cat="${cat.id}" title="Alt+${idx + 1}" class="cat-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 border ${
+                        isActive
+                            ? 'bg-indigo-600 border-indigo-500 text-white keep-white shadow-md shadow-indigo-600/20'
+                            : 'bg-studio-panel border-studio-border text-slate-300 hover:bg-studio-hover hover:text-white'
+                    }">
+                        <span>${escapeHtml(cat.label)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[11px] ${isActive ? 'bg-white/20 text-white keep-white' : 'bg-studio-bg text-slate-400'}">${count}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('.cat-tab').forEach(btn => {
+                btn.addEventListener('click', () => switchCategory(btn.dataset.cat));
+            });
+        }
+
+        function switchCategory(catId) {
+            state.activeCategory = catId;
+            if (catId === 'audio') state.liveType = 'audio';
+            else if (catId === 'photo' || catId === 'graphics') state.liveType = 'images';
+            else if (catId === 'video') state.liveType = 'video';
+            updateLiveTypeButtons();
+            renderCategoryTabs();
+            renderSitesGrid();
+            syncUrlParams();
+        }
+
+        function getFilteredSites() {
+            const filterText = state.siteFilter.trim().toLowerCase();
+            return getAllSites().filter(site => {
+                if (state.activeCategory !== 'all' && site.category !== state.activeCategory) return false;
+                if (state.filterCC0 && site.license !== 'cc0') return false;
+                if (state.filterFav && !state.favorites.has(site.id)) return false;
+                if (filterText && !site.name.toLowerCase().includes(filterText) && !(site.desc || '').toLowerCase().includes(filterText)) return false;
+                return true;
+            });
+        }
+
+        function renderSitesGrid() {
+            const grid = document.getElementById('sitesGrid');
+            const sites = getFilteredSites();
+            const query = state.enQuery || state.rawQuery;
+
+            document.getElementById('activeQueryBadge').innerHTML = `Текущий запрос: <span class="text-indigo-300 font-mono font-medium">${escapeHtml(query || '—')}</span>`;
+
+            if (!sites.length) {
+                grid.innerHTML = `<div class="col-span-full bg-studio-panel border border-studio-border rounded-2xl p-8 text-center text-slate-400 text-sm">По выбранным фильтрам сайтов не найдено.</div>`;
+                updateSelectedCount();
+                return;
+            }
+
+            grid.className = state.compactMode
+                ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
+                : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
+
+            grid.innerHTML = sites.map(site => {
+                const isSelected = state.selectedSiteIds.has(site.id);
+                const isFav = state.favorites.has(site.id);
+                const searchUrl = buildSearchUrl(site, query);
+                const isCustom = site.id.startsWith('custom-');
+                const catLabel = CATEGORY_LABELS[site.category] || site.category;
+
+                const licenseBadge = site.license === 'cc0'
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">CC0</span>`
+                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/20">Указать автора</span>`;
+
+                return `
+                    <div class="bg-studio-card border ${isSelected ? 'border-indigo-500/70 ring-1 ring-indigo-500/30' : 'border-studio-border'} rounded-2xl ${state.compactMode ? 'p-3' : 'p-4'} flex flex-col justify-between gap-2.5 hover:border-slate-500 transition group">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <label class="flex items-center gap-2 cursor-pointer select-none min-w-0">
+                                    <input type="checkbox" data-site-id="${escapeHtml(site.id)}" class="site-checkbox w-4 h-4 rounded accent-indigo-500 bg-studio-bg border-studio-border shrink-0" ${isSelected ? 'checked' : ''}>
+                                    <span class="font-semibold text-white text-sm truncate group-hover:text-indigo-400 transition" title="${escapeHtml(site.name)}">${escapeHtml(site.name)}</span>
+                                </label>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${isCustom ? `
+                                        <button data-del-id="${escapeHtml(site.id)}" class="del-custom-btn p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-studio-bg transition" title="Удалить сайт">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    ` : ''}
+                                    <button data-fav-id="${escapeHtml(site.id)}" class="fav-btn p-1 rounded-lg hover:bg-studio-bg transition ${isFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-400'}" title="В избранное">
+                                        <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            ${state.compactMode ? '' : `<p class="text-xs text-slate-400 mt-2 leading-relaxed">${escapeHtml(site.desc || 'Бесплатный сток без регистрации.')}</p>`}
+                        </div>
+
+                        <div class="pt-2.5 border-t border-studio-border/60 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${licenseBadge}
+                                <span class="px-1.5 py-0.5 rounded-md text-[10px] bg-studio-bg text-slate-400 border border-studio-border">${escapeHtml(catLabel)}</span>
+                            </div>
+                            <a href="${escapeHtml(searchUrl)}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-indigo-600 text-xs font-medium text-slate-200 hover:text-white hover:keep-white border border-studio-border hover:border-indigo-500 transition shrink-0">
+                                Искать
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('.site-checkbox').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const id = e.target.dataset.siteId;
+                    if (e.target.checked) state.selectedSiteIds.add(id);
+                    else state.selectedSiteIds.delete(id);
+                    renderSitesGrid();
+                });
+            });
+
+            grid.querySelectorAll('.fav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.favId;
+                    if (state.favorites.has(id)) state.favorites.delete(id);
+                    else state.favorites.add(id);
+                    localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify([...state.favorites]));
+                    renderSitesGrid();
+                });
+            });
+
+            grid.querySelectorAll('.del-custom-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.delId;
+                    state.customSites = state.customSites.filter(s => s.id !== id);
+                    state.selectedSiteIds.delete(id);
+                    localStorage.setItem(STORAGE_KEYS.CUSTOM_SITES, JSON.stringify(state.customSites));
+                    showToast('Пользовательский сайт удалён', 'info');
+                    renderCategoryTabs();
+                    renderSitesGrid();
+                });
+            });
+
+            updateSelectedCount();
+        }
+
+        function updateSelectedCount() {
+            const visibleIds = new Set(getFilteredSites().map(s => s.id));
+            let count = 0;
+            state.selectedSiteIds.forEach(id => { if (visibleIds.has(id)) count++; });
+            document.getElementById('selectedCount').textContent = count;
+        }
+
+        function updateLiveTypeButtons() {
+            document.querySelectorAll('.live-type-btn').forEach(btn => {
+                const active = btn.dataset.liveType === state.liveType;
+                btn.className = `live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    active ? 'border-indigo-500 bg-indigo-500/20 text-indigo-200' : 'border-studio-border bg-studio-panel text-slate-400 hover:text-white'
+                }`;
+            });
+            document.getElementById('audioFiltersBar').classList.toggle('hidden', state.liveType !== 'audio');
+        }
+
+        function updateViewMode() {
+            document.getElementById('livePreviewSection').classList.toggle('hidden', state.viewMode === 'sites');
+            document.getElementById('multiSearchSection').classList.toggle('hidden', state.viewMode === 'live');
+        }
+
+        /**
+         * 7. ЖИВОЙ ПРЕДПРОСМОТР (OPENVERSE + PEXELS + PIXABAY)
+         */
+        function appendOrRenderGrid(container, gridClass, itemsHtml, append, hasMore = true) {
+            const oldWrap = document.getElementById('liveLoadMoreWrap');
+            if (oldWrap) oldWrap.remove();
+
+            if (append) {
+                const grid = container.querySelector('.live-grid');
+                if (grid) grid.insertAdjacentHTML('beforeend', itemsHtml);
+            } else {
+                container.innerHTML = `<div class="live-grid ${gridClass}">${itemsHtml}</div>`;
+            }
+
+            if (hasMore) {
+                container.insertAdjacentHTML('beforeend', `
+                    <div id="liveLoadMoreWrap" class="mt-4 text-center">
+                        <button id="btnLoadMoreLive" class="px-4 py-2 rounded-xl bg-studio-card hover:bg-studio-hover border border-studio-border text-xs sm:text-sm font-medium text-slate-200 transition">
+                            Загрузить ещё
+                        </button>
+                    </div>
+                `);
+                document.getElementById('btnLoadMoreLive').addEventListener('click', () => fetchLiveResults(true));
+            }
+        }
+
+        async function fetchLiveResults(append = false) {
+            const container = document.getElementById('liveResultsContainer');
+            const query = (state.enQuery || state.rawQuery).trim();
+
+            if (!query) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Введите запрос выше и нажмите <span class="text-white font-medium">«Найти»</span>, чтобы загрузить живой предпросмотр.</div>`;
+                return;
+            }
+
+            if (!append) {
+                if (liveAbortController) liveAbortController.abort();
+                liveAbortController = new AbortController();
+                state.livePage = 1;
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-10 gap-3 text-slate-400">
+                        <div class="w-7 h-7 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+                        <span class="text-xs">Ищем «${escapeHtml(query)}» в открытых базах...</span>
+                    </div>
+                `;
+            } else {
+                state.livePage += 1;
+                const oldBtn = document.getElementById('btnLoadMoreLive');
+                if (oldBtn) { oldBtn.disabled = true; oldBtn.textContent = 'Загрузка...'; }
+            }
+
+            const signal = liveAbortController ? liveAbortController.signal : undefined;
+
+            try {
+                if (state.liveType === 'audio') await loadOpenverseAudio(query, container, append, signal);
+                else if (state.liveType === 'images') await loadLiveImages(query, container, append, signal);
+                else if (state.liveType === 'video') await loadLiveVideos(query, container, append, signal);
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                console.error(err);
+                if (!append) {
+                    container.innerHTML = `<div class="p-6 text-center rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs sm:text-sm">Внешний API временно недоступен или ограничил частоту запросов. Используйте «Мультипоиск по базе» ниже.</div>`;
+                } else {
+                    showToast('Не удалось подгрузить следующую страницу.', 'error');
+                }
+            }
+        }
+
+        async function loadOpenverseAudio(query, container, append, signal) {
+            let url = `https://api.openverse.org/v1/audio/?q=${encodeURIComponent(query)}&page=${state.livePage}&page_size=9`;
+            if (state.liveAudioCC0) url += '&license=cc0,pdm';
+            if (state.liveAudioLength === 'sfx') url += '&length=shortest';
+            else if (state.liveAudioLength === 'music') url += '&length=short,medium,long';
+
+            const res = await fetch(url, { signal });
+            if (!res.ok) throw new Error('Openverse audio error');
+            const data = await res.json();
+            const items = data.results || [];
+
+            if (!items.length && !append) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">По запросу «${escapeHtml(query)}» с выбранными фильтрами аудио не найдено.</div>`;
+                return;
+            }
+
+            const html = items.map(track => {
+                const title = track.title || 'Без названия';
+                const creator = track.creator || 'Не указан';
+                const license = (track.license || 'CC').toUpperCase();
+                const link = track.foreign_landing_url || track.url;
+                return `
+                    <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="text-sm font-medium text-white line-clamp-1" title="${escapeHtml(title)}">${escapeHtml(title)}</h4>
+                                <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] uppercase font-mono bg-studio-bg text-indigo-300 border border-studio-border">${escapeHtml(license)}</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5 truncate">Автор: ${escapeHtml(creator)}</p>
+                        </div>
+                        <audio controls preload="none" src="${escapeHtml(track.url)}"></audio>
+                        <div class="flex items-center justify-between gap-2 text-[11px] pt-1">
+                            <div class="flex items-center gap-1.5">
+                                <button class="live-add-cart px-2 py-1 rounded-md bg-studio-bg hover:bg-indigo-600/20 border border-studio-border text-slate-300 hover:text-indigo-300 transition"
+                                    data-type="audio" data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}" data-license="${escapeHtml(license)}" data-url="${escapeHtml(link)}">+ В подборку</button>
+                                <button class="live-copy-credit px-2 py-1 rounded-md bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-400 hover:text-white transition"
+                                    data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}" data-license="${escapeHtml(license)}" data-url="${escapeHtml(link)}" title="Скопировать титр для описания">Титр</button>
+                            </div>
+                            <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-medium inline-flex items-center gap-1 shrink-0">
+                                Скачать
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const hasMore = Boolean(data.page_count && state.livePage < data.page_count);
+            appendOrRenderGrid(container, 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5', html, append, hasMore);
+        }
+
+        async function loadLiveImages(query, container, append, signal) {
+            let cardsHtml = '';
+
+            if (state.apiKeys.pexels) {
+                try {
+                    const pRes = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`, {
+                        headers: { Authorization: state.apiKeys.pexels }, signal
+                    });
+                    if (pRes.status === 401 || pRes.status === 403) showToast('Проверьте API-ключ Pexels.', 'warn');
+                    else if (pRes.ok) {
+                        const pData = await pRes.json();
+                        (pData.photos || []).forEach(img => {
+                            cardsHtml += renderImageCard(img.src.medium, img.alt || query, img.photographer, 'Pexels (CC0)', img.url);
+                        });
+                    }
+                } catch (e) { if (e.name === 'AbortError') throw e; }
+            }
+
+            const res = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page=${state.livePage}&page_size=12`, { signal });
+            if (!res.ok) throw new Error('Openverse images error');
+            const data = await res.json();
+            (data.results || []).forEach(img => {
+                cardsHtml += renderImageCard(img.thumbnail || img.url, img.title || query, img.creator || 'Не указан', (img.license || 'CC').toUpperCase(), img.foreign_landing_url || img.url);
+            });
+
+            if (!cardsHtml && !append) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Фотографии по запросу «${escapeHtml(query)}» не найдены.</div>`;
+                return;
+            }
+
+            const hasMore = Boolean(data.page_count && state.livePage < data.page_count);
+            appendOrRenderGrid(container, 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5', cardsHtml, append, hasMore);
+        }
+
+        function renderImageCard(thumb, title, creator, license, link) {
+            const safeThumb = escapeHtml(thumb || 'https://placehold.co/400x300/1b1f2a/64748b?text=Preview');
+            return `
+                <div class="group bg-studio-card border border-studio-border rounded-xl overflow-hidden flex flex-col hover:border-indigo-500/60 transition">
+                    <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="aspect-video bg-studio-bg overflow-hidden relative block">
+                        <img src="${safeThumb}" alt="${escapeHtml(title)}" loading="lazy" onerror="this.src='https://placehold.co/400x300/1b1f2a/64748b?text=No+Image'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+                        <span class="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[10px] text-white keep-white font-mono">${escapeHtml(license)}</span>
+                    </a>
+                    <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-medium text-white truncate" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
+                            <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(creator)}</div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 text-[10px]">
+                            <button class="live-add-cart px-2 py-1 rounded bg-studio-bg hover:bg-indigo-600/20 border border-studio-border text-slate-300 hover:text-indigo-300 transition"
+                                data-type="photo" data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}" data-license="${escapeHtml(license)}" data-url="${escapeHtml(link)}">+ В подборку</button>
+                            <button class="live-copy-credit px-2 py-1 rounded bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-400 hover:text-white transition"
+                                data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}" data-license="${escapeHtml(license)}" data-url="${escapeHtml(link)}">Титр</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadLiveVideos(query, container, append, signal) {
+            if (!state.apiKeys.pexels && !state.apiKeys.pixabay) {
+                container.innerHTML = `
+                    <div class="text-center py-8 space-y-3">
+                        <p class="text-sm text-slate-300">Для живого предпросмотра 4K-видео прямо в окне нужен бесплатный ключ <strong>Pexels</strong> или <strong>Pixabay</strong>.</p>
+                        <p class="text-xs text-slate-400">Или используйте блок «Мультипоиск по базе» ниже — он открывает все видеостоки без ключей.</p>
+                        <button onclick="document.getElementById('btnOpenApiModal').click()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white keep-white transition">Добавить API-ключ</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            let hasMore = false;
+
+            if (state.apiKeys.pexels) {
+                const res = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`, {
+                    headers: { Authorization: state.apiKeys.pexels }, signal
+                });
+                if (res.status === 401 || res.status === 403) showToast('Проверьте API-ключ Pexels.', 'warn');
+                else if (res.ok) {
+                    const data = await res.json();
+                    if (data.next_page) hasMore = true;
+                    (data.videos || []).forEach(v => {
+                        const file = (v.video_files || []).find(f => f.quality === 'sd') || v.video_files[0];
+                        const creator = v.user?.name || 'Pexels';
+                        const title = `${query} (${v.duration}с)`;
+                        html += renderVideoCard(v.image, file ? file.link : '', title, creator, 'Pexels CC0', v.url, 'Скачать 4K');
+                    });
+                }
+            }
+
+            if (state.apiKeys.pixabay) {
+                const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(state.apiKeys.pixabay)}&q=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`, { signal });
+                if (res.status === 400 || res.status === 403) showToast('Проверьте API-ключ Pixabay.', 'warn');
+                else if (res.ok) {
+                    const data = await res.json();
+                    if ((data.hits || []).length === 6) hasMore = true;
+                    (data.hits || []).forEach(v => {
+                        const vidUrl = v.videos?.small?.url || v.videos?.tiny?.url || '';
+                        const creator = v.user || 'Pixabay';
+                        const title = `${query} (${v.duration}с)`;
+                        html += renderVideoCard('', vidUrl, title, creator, 'Pixabay CC0', v.pageURL, 'Скачать');
+                    });
+                }
+            }
+
+            if (!html && !append) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Видео по запросу «${escapeHtml(query)}» не найдены.</div>`;
+                return;
+            }
+
+            appendOrRenderGrid(container, 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4', html, append, hasMore);
+        }
+
+        function renderVideoCard(poster, src, title, creator, license, link, btnText) {
+            return `
+                <div class="bg-studio-card border border-studio-border rounded-xl overflow-hidden flex flex-col">
+                    <video controls muted loop playsinline preload="none" ${poster ? `poster="${escapeHtml(poster)}"` : ''}
+                        onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()"
+                        class="w-full aspect-video bg-black object-cover">
+                        <source src="${escapeHtml(src)}" type="video/mp4">
+                    </video>
+                    <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <button class="live-add-cart px-2 py-1 rounded bg-studio-bg hover:bg-indigo-600/20 border border-studio-border text-[10px] text-slate-300 hover:text-indigo-300 transition shrink-0"
+                                data-type="video" data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}" data-license="${escapeHtml(license)}" data-url="${escapeHtml(link)}">+ В подборку</button>
+                            <span class="text-slate-400 truncate">${escapeHtml(creator)}</span>
+                        </div>
+                        <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-medium shrink-0">${btnText}</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * 8. ЗАПУСК ПОИСКА И ИСТОРИЯ
+         */
+        function saveHistory(ru, en) {
+            if (!ru && !en) return;
+            const label = ru || en;
+            state.history = state.history.filter(h => h.ru.toLowerCase() !== label.toLowerCase());
+            state.history.unshift({ ru: label, en: en || ru });
+            if (state.history.length > 8) state.history = state.history.slice(0, 8);
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        function triggerSearch() {
+            saveHistory(state.rawQuery, state.enQuery);
+            syncUrlParams();
+            renderCategoryTabs();
+            renderSitesGrid();
+            if (state.viewMode !== 'sites') fetchLiveResults(false);
+        }
+
+        /**
+         * 9. ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('searchInput');
+            const enQueryInput = document.getElementById('enQueryInput');
+            const btnClearSearch = document.getElementById('btnClearSearch');
+            const translateStatus = document.getElementById('translateStatus');
+
+            // Чтение параметров из URL при открытии по ссылке
+            const urlParams = new URLSearchParams(window.location.search);
+            const initQ = urlParams.get('q') || '';
+            const initEn = urlParams.get('en') || '';
+            const initCat = urlParams.get('cat');
+            const initLive = urlParams.get('live');
+
+            if (initCat && CATEGORIES.some(c => c.id === initCat)) state.activeCategory = initCat;
+            if (initLive && ['audio', 'images', 'video'].includes(initLive)) state.liveType = initLive;
+            if (initQ || initEn) {
+                state.rawQuery = initQ || initEn;
+                state.enQuery = initEn || translateLocal(initQ).text;
+                searchInput.value = state.rawQuery;
+                enQueryInput.value = state.enQuery;
+                btnClearSearch.classList.remove('hidden');
+            }
+
+            // Делегирование кликов в Live Preview (Подборка + Титр)
+            document.getElementById('liveResultsContainer').addEventListener('click', (e) => {
+                const addBtn = e.target.closest('.live-add-cart');
+                if (addBtn) {
+                    addToCart({
+                        type: addBtn.dataset.type,
+                        title: addBtn.dataset.title,
+                        creator: addBtn.dataset.creator,
+                        license: addBtn.dataset.license,
+                        url: addBtn.dataset.url
+                    });
+                    return;
+                }
+                const creditBtn = e.target.closest('.live-copy-credit');
+                if (creditBtn) {
+                    copyTextToClipboard(formatCredit({
+                        title: creditBtn.dataset.title,
+                        creator: creditBtn.dataset.creator,
+                        license: creditBtn.dataset.license,
+                        url: creditBtn.dataset.url
+                    }), 'Титр скопирован в буфер!');
+                }
+            });
+
+            // Поделиться ссылкой на текущий поиск
+            document.getElementById('btnShareSearch').addEventListener('click', () => {
+                syncUrlParams();
+                copyTextToClipboard(window.location.href, 'Ссылка на этот поиск скопирована!');
+            });
+
+            // Переключение темы
+            document.getElementById('btnToggleTheme').addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            });
+
+            // Аудио-фильтры Openverse
+            document.getElementById('liveAudioCC0').addEventListener('change', (e) => {
+                state.liveAudioCC0 = e.target.checked;
+                if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+            });
+            document.getElementById('liveAudioLength').addEventListener('change', (e) => {
+                state.liveAudioLength = e.target.value;
+                if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+            });
+
+            // Ввод запроса
+            searchInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                state.rawQuery = val;
+                btnClearSearch.classList.toggle('hidden', !val);
+
+                clearTimeout(translateTimer);
+                const { text: localText, fromDict } = translateLocal(val);
+                state.enQuery = localText;
+                enQueryInput.value = localText;
+
+                if (!val.trim()) {
+                    translateStatus.textContent = 'Автоперевод готов';
+                    translateStatus.className = 'text-[11px] text-indigo-400';
+                } else if (!/[а-яё]/i.test(localText)) {
+                    translateStatus.textContent = fromDict ? 'Переведено словарём' : 'Запрос на EN';
+                    translateStatus.className = 'text-[11px] text-emerald-500';
+                } else {
+                    const reqId = ++translateReqId;
+                    translateTimer = setTimeout(() => translateOnlineFallback(localText, reqId), 450);
+                }
+                renderModifiers();
+                renderSitesGrid();
+            });
+
+            enQueryInput.addEventListener('input', (e) => {
+                state.enQuery = e.target.value;
+                translateStatus.textContent = 'Изменено вручную';
+                translateStatus.className = 'text-[11px] text-amber-500';
+                renderModifiers();
+                renderSitesGrid();
+            });
+
+            [searchInput, enQueryInput].forEach(el => {
+                el.addEventListener('keydown', (e) => { if (e.key === 'Enter') triggerSearch(); });
+            });
+
+            btnClearSearch.addEventListener('click', () => {
+                searchInput.value = ''; enQueryInput.value = '';
+                state.rawQuery = ''; state.enQuery = '';
+                btnClearSearch.classList.add('hidden');
+                translateStatus.textContent = 'Автоперевод готов';
+                translateStatus.className = 'text-[11px] text-indigo-400';
+                renderModifiers(); renderSitesGrid(); syncUrlParams();
+            });
+
+            document.getElementById('btnRunSearch').addEventListener('click', triggerSearch);
+            document.getElementById('btnClearHistory').addEventListener('click', () => {
+                state.history = []; localStorage.removeItem(STORAGE_KEYS.HISTORY); renderHistory();
+            });
+
+            document.getElementById('filterCC0').addEventListener('change', (e) => { state.filterCC0 = e.target.checked; renderSitesGrid(); });
+            document.getElementById('filterFav').addEventListener('change', (e) => { state.filterFav = e.target.checked; renderSitesGrid(); });
+            document.getElementById('siteFilterInput').addEventListener('input', (e) => { state.siteFilter = e.target.value; renderSitesGrid(); });
+
+            const btnCompact = document.getElementById('btnToggleCompact');
+            btnCompact.addEventListener('click', () => {
+                state.compactMode = !state.compactMode;
+                btnCompact.classList.toggle('bg-indigo-600/20', state.compactMode);
+                btnCompact.classList.toggle('border-indigo-500', state.compactMode);
+                btnCompact.classList.toggle('text-indigo-300', state.compactMode);
+                renderSitesGrid();
+            });
+
+            document.querySelectorAll('.view-tab').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.viewMode = btn.dataset.view;
+                    document.querySelectorAll('.view-tab').forEach(b => {
+                        const active = b.dataset.view === state.viewMode;
+                        b.className = `view-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+                            active ? 'bg-indigo-600 text-white keep-white' : 'text-slate-400 hover:text-white'
+                        }`;
+                    });
+                    updateViewMode();
+                });
+            });
+
+            document.querySelectorAll('.live-type-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.liveType = btn.dataset.liveType;
+                    updateLiveTypeButtons();
+                    syncUrlParams();
+                    if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+                });
+            });
+
+            document.getElementById('btnSelectAll').addEventListener('click', () => { getFilteredSites().forEach(s => state.selectedSiteIds.add(s.id)); renderSitesGrid(); });
+            document.getElementById('btnDeselectAll').addEventListener('click', () => { getFilteredSites().forEach(s => state.selectedSiteIds.delete(s.id)); renderSitesGrid(); });
+
+            document.getElementById('btnOpenSelected').addEventListener('click', () => {
+                const query = state.enQuery || state.rawQuery;
+                const toOpen = getFilteredSites().filter(s => state.selectedSiteIds.has(s.id));
+                if (!toOpen.length) { showToast('Сначала выберите хотя бы один сайт галочкой.', 'warn'); return; }
+                let blocked = false;
+                toOpen.forEach(site => {
+                    const win = window.open(buildSearchUrl(site, query), '_blank', 'noopener,noreferrer');
+                    if (!win || win.closed || typeof win.closed === 'undefined') blocked = true;
+                });
+                if (blocked) showToast('Браузер заблокировал часть вкладок. Разрешите всплывающие окна.', 'warn');
+                else showToast(`Открыто сайтов: ${toOpen.length}`, 'success');
+            });
+
+            document.getElementById('btnCopyLinks').addEventListener('click', () => {
+                const query = state.enQuery || state.rawQuery;
+                const selected = getFilteredSites().filter(s => state.selectedSiteIds.has(s.id));
+                const list = selected.length ? selected : getFilteredSites();
+                const text = `Подборка стоков${query ? ` по запросу «${query}»` : ''}:\n` + list.map(s => `• ${s.name}: ${buildSearchUrl(s, query)}`).join('\n');
+                copyTextToClipboard(text, 'Ссылки скопированы в буфер обмена!');
+            });
+
+            // Модальные окна
+            const modalCart = document.getElementById('modalCart');
+            const modalAddSite = document.getElementById('modalAddSite');
+            const modalApiKeys = document.getElementById('modalApiKeys');
+            const allModals = [modalCart, modalAddSite, modalApiKeys];
+
+            document.getElementById('btnOpenCart').addEventListener('click', () => { renderCartModal(); modalCart.classList.remove('hidden'); });
+            document.getElementById('btnOpenAddSite').addEventListener('click', () => modalAddSite.classList.remove('hidden'));
+            document.getElementById('btnOpenApiModal').addEventListener('click', () => {
+                document.getElementById('inputPexelsKey').value = state.apiKeys.pexels || '';
+                document.getElementById('inputPixabayKey').value = state.apiKeys.pixabay || '';
+                modalApiKeys.classList.remove('hidden');
+            });
+
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', () => allModals.forEach(m => m.classList.add('hidden')));
+            });
+            allModals.forEach(modal => {
+                modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
+            });
+
+            // Действия в подборке (корзине)
+            document.getElementById('btnClearCart').addEventListener('click', () => {
+                state.cart = []; saveCart(); renderCartModal(); showToast('Подборка очищена', 'info');
+            });
+            document.getElementById('btnCopyCartLinks').addEventListener('click', () => {
+                if (!state.cart.length) return;
+                const text = 'Подборка проекта:\n' + state.cart.map(i => `• [${i.type.toUpperCase()}] ${i.title}: ${i.url}`).join('\n');
+                copyTextToClipboard(text, 'Ссылки из подборки скопированы!');
+            });
+            document.getElementById('btnCopyCartCredits').addEventListener('click', () => {
+                if (!state.cart.length) return;
+                const text = 'Титры (Credits):\n' + state.cart.map(i => formatCredit(i)).join('\n');
+                copyTextToClipboard(text, 'Список титров скопирован!');
+            });
+
+            // Автопауза остальных аудиоплееров + запоминание последнего
+            document.addEventListener('play', (e) => {
+                if (e.target.tagName === 'AUDIO') {
+                    lastPlayedAudio = e.target;
+                    document.querySelectorAll('audio').forEach(audio => {
+                        if (audio !== e.target && !audio.paused) audio.pause();
+                    });
+                }
+            }, true);
+
+            // Глобальные горячие клавиши
+            document.addEventListener('keydown', (e) => {
+                const tag = document.activeElement?.tagName;
+                const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+                if (e.key === 'Escape') {
+                    allModals.forEach(m => m.classList.add('hidden'));
+                    return;
+                }
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    e.preventDefault(); searchInput.focus(); searchInput.select(); return;
+                }
+                if (e.key === '/' && !isTyping) {
+                    e.preventDefault(); searchInput.focus(); return;
+                }
+                if (e.code === 'Space' && !isTyping && tag !== 'BUTTON' && tag !== 'A') {
+                    const targetAudio = lastPlayedAudio || document.querySelector('#liveResultsContainer audio');
+                    if (targetAudio) {
+                        e.preventDefault();
+                        if (targetAudio.paused) targetAudio.play().catch(() => {});
+                        else targetAudio.pause();
+                    }
+                    return;
+                }
+                if (e.altKey && e.key >= '1' && e.key <= '6') {
+                    const idx = Number(e.key) - 1;
+                    if (CATEGORIES[idx]) { e.preventDefault(); switchCategory(CATEGORIES[idx].id); }
+                }
+            });
+
+            // Экспорт и импорт JSON
+            document.getElementById('btnExportConfig').addEventListener('click', () => {
+                const payload = { version: 1, exportedAt: new Date().toISOString(), favorites: [...state.favorites], customSites: state.customSites };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = `stockhub-config-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+                URL.revokeObjectURL(url);
+                showToast('База и избранное выгружены в JSON!', 'success');
+            });
+
+            const inputImport = document.getElementById('inputImportConfig');
+            document.getElementById('btnImportConfig').addEventListener('click', () => inputImport.click());
+            inputImport.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (Array.isArray(data.favorites)) {
+                            data.favorites.forEach(id => state.favorites.add(id));
+                            localStorage.setItem(STORAGE_KEYS.FAVS, JSON.stringify([...state.favorites]));
+                        }
+                        if (Array.isArray(data.customSites)) {
+                            const existingUrls = new Set(state.customSites.map(s => s.urlTemplate));
+                            data.customSites.forEach(site => {
+                                if (site.name && site.urlTemplate && !existingUrls.has(site.urlTemplate)) {
+                                    state.customSites.push({ ...site, id: 'custom-' + Date.now() + Math.random().toString(36).slice(2, 6) });
+                                }
+                            });
+                            localStorage.setItem(STORAGE_KEYS.CUSTOM_SITES, JSON.stringify(state.customSites));
+                        }
+                        renderCategoryTabs(); renderSitesGrid();
+                        showToast('Настройки успешно импортированы!', 'success');
+                    } catch { showToast('Ошибка чтения JSON-файла.', 'error'); }
+                    inputImport.value = '';
+                };
+                reader.readAsText(file);
+            });
+
+            // Сохранение пользовательского сайта
+            document.getElementById('formAddSite').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('customSiteName').value.trim();
+                const category = document.getElementById('customSiteCategory').value;
+                const urlTemplate = document.getElementById('customSiteUrl').value.trim();
+                const desc = document.getElementById('customSiteDesc').value.trim();
+                const license = document.getElementById('customSiteLicense').value;
+                if (!name || !urlTemplate) return;
+
+                const newSite = { id: 'custom-' + Date.now(), name, category, urlTemplate, desc: desc || 'Добавлено пользователем', license };
+                state.customSites.push(newSite);
+                state.selectedSiteIds.add(newSite.id);
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_SITES, JSON.stringify(state.customSites));
+
+                e.target.reset(); modalAddSite.classList.add('hidden');
+                showToast(`Сайт «${name}» добавлен в базу!`, 'success');
+                renderCategoryTabs(); renderSitesGrid();
+            });
+
+            // Сохранение API-ключей
+            document.getElementById('formApiKeys').addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.apiKeys = {
+                    pexels: document.getElementById('inputPexelsKey').value.trim(),
+                    pixabay: document.getElementById('inputPixabayKey').value.trim()
+                };
+                localStorage.setItem(STORAGE_KEYS.API_KEYS, JSON.stringify(state.apiKeys));
+                updateApiDot(); modalApiKeys.classList.add('hidden');
+                showToast('API-ключи сохранены локально!', 'success');
+                if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+            });
+
+            const btnScrollTop = document.getElementById('btnScrollTop');
+            window.addEventListener('scroll', () => btnScrollTop.classList.toggle('hidden', window.scrollY < 400));
+            btnScrollTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+            function updateApiDot() {
+                document.getElementById('apiActiveDot').classList.toggle('hidden', !(state.apiKeys.pexels || state.apiKeys.pixabay));
+            }
+
+            // Первичная отрисовка
+            saveCart();
+            updateApiDot();
+            renderSiteSets();
+            renderModifiers();
+            renderPresets();
+            renderHistory();
+            renderCategoryTabs();
+            renderSitesGrid();
+            updateLiveTypeButtons();
+            updateViewMode();
+
+            // Если открыли по ссылке с ?q=... — сразу запускаем живой предпросмотр
+            if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+        });
+    </script>
+</body>
+</html>

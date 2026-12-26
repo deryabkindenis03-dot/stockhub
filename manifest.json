@@ -1,0 +1,9 @@
+{
+  "name": "StockHub — Агрегатор бесплатных стоков",
+  "short_name": "StockHub",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d0f14",
+  "theme_color": "#6366f1",
+  "description": "Автономный агрегатор бесплатных стоков без регистрации для видеомонтажёров."
+}
