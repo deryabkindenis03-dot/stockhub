@@ -282,9 +282,28 @@
                         </select>
                     </div>
 
+                    <!-- Фильтры для Шрифтов -->
+                    <div id="fontFiltersBar" class="hidden flex flex-wrap items-center gap-2 mr-1">
+                        <input id="liveFontPreviewText" type="text" placeholder="Текст титра для примерки..."
+                            class="px-2.5 py-1.5 rounded-lg bg-studio-bg border border-studio-border text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 w-44 sm:w-52">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs text-slate-300">
+                            <input id="liveFontCyrillic" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-emerald-500">
+                            <span>Кириллица</span>
+                        </label>
+                        <select id="liveFontStyle" class="px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                            <option value="all">Все стили</option>
+                            <option value="sans">Без засечек (Sans)</option>
+                            <option value="serif">С засечками (Serif)</option>
+                            <option value="display">Акцидентные / Титры</option>
+                            <option value="handwriting">Рукописные</option>
+                            <option value="mono">Моноширинные</option>
+                        </select>
+                    </div>
+
                     <button data-live-type="audio" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition">Музыка / SFX</button>
                     <button data-live-type="images" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Фото</button>
                     <button data-live-type="video" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Видео (API)</button>
+                    <button data-live-type="fonts" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Шрифты</button>
                 </div>
             </div>
 
@@ -522,7 +541,7 @@
             { label: 'Оверлеи / Блики', ru: 'блики', en: 'light leaks overlay', cat: 'templates', live: 'video' },
             { label: 'Плёнка / VHS', ru: 'плёнка', en: 'film grain vintage vhs overlay', cat: 'templates', live: 'video' },
             { label: 'SVG Иконки', ru: 'иконки', en: 'minimal icons', cat: 'graphics', live: 'images' },
-            { label: 'Шрифты', ru: 'шрифт', en: 'sans serif cyrillic', cat: 'graphics', live: 'images' },
+            { label: 'Шрифты', ru: 'шрифт', en: 'sans serif cyrillic', cat: 'graphics', live: 'fonts' },
             { label: '3D Текстуры', ru: 'текстуры', en: 'paper grunge texture', cat: 'graphics', live: 'images' }
         ];
 
@@ -531,7 +550,8 @@
             { label: 'Срочно SFX', cat: 'audio', ids: ['mixkit-sfx', 'pixabay-sfx', '99sounds', 'orangefreesounds'] },
             { label: 'Музыка CC0', cat: 'audio', ids: ['mixkit-music', 'pixabay-music', 'freepd'] },
             { label: 'Титры и PR/AE', cat: 'templates', ids: ['mixkit-pr', 'mixkit-ae', 'texturelabs', 'enchanted', 'rocketstock'] },
-            { label: 'Графика и шрифты', cat: 'graphics', ids: ['svgrepo', 'lucide', 'polyhaven', 'google-fonts'] }
+            { label: 'Графика и шрифты', cat: 'graphics', ids: ['svgrepo', 'lucide', 'polyhaven', 'google-fonts'] },
+            { label: 'Шрифты (коммерция)', cat: 'graphics', ids: ['google-fonts', 'fontshare', 'fontsquirrel'] }
         ];
 
         /**
@@ -587,8 +607,44 @@
             { id: 'lucide', name: 'Lucide Icons', category: 'graphics', desc: 'Чистые минималистичные SVG-иконки для моушн-графики.', license: 'cc0', urlTemplate: 'https://lucide.dev/icons/?search={query}', homeUrl: 'https://lucide.dev/icons/' },
             { id: 'reshot', name: 'Reshot', category: 'graphics', desc: 'Бесплатные SVG-иконки, иллюстрации и графика.', license: 'cc0', urlTemplate: 'https://www.reshot.com/search/{query}/', homeUrl: 'https://www.reshot.com/' },
             { id: 'polyhaven', name: 'Poly Haven', category: 'graphics', desc: 'CC0-текстуры, HDRI-карты и 3D-модели без регистрации.', license: 'cc0', urlTemplate: 'https://polyhaven.com/all?s={query}', homeUrl: 'https://polyhaven.com/' },
-            { id: 'google-fonts', name: 'Google Fonts', category: 'graphics', desc: 'Бесплатные шрифты (включая кириллицу) для титров.', license: 'cc0', urlTemplate: 'https://fonts.google.com/?query={query}', homeUrl: 'https://fonts.google.com/' }
+            { id: 'google-fonts', name: 'Google Fonts', category: 'graphics', desc: 'Бесплатные шрифты (SIL OFL, коммерция) с кириллицей.', license: 'cc0', urlTemplate: 'https://fonts.google.com/?query={query}', homeUrl: 'https://fonts.google.com/' },
+            { id: 'fontshare', name: 'Fontshare', category: 'graphics', desc: 'Дизайнерские шрифты, 100% бесплатные для коммерции.', license: 'cc0', urlTemplate: 'https://www.fontshare.com/?q={query}', homeUrl: 'https://www.fontshare.com/' },
+            { id: 'fontsquirrel', name: 'Font Squirrel', category: 'graphics', desc: 'Отобранные шрифты с проверенной коммерческой лицензией.', license: 'cc0', urlTemplate: 'https://www.fontsquirrel.com/fonts/list/find_fonts?q%5Bterm%5D={query}', homeUrl: 'https://www.fontsquirrel.com/' },
+            { id: 'dafont', name: 'DaFont', category: 'graphics', desc: 'Огромный каталог шрифтов (проверяйте пометку 100% Free).', license: 'attr', urlTemplate: 'https://www.dafont.com/search.php?q={query}', homeUrl: 'https://www.dafont.com/' },
+            { id: '1001fonts', name: '1001 Fonts', category: 'graphics', desc: 'Тысячи шрифтов (включайте фильтр Free for commercial use).', license: 'attr', urlTemplate: 'https://www.1001fonts.com/search.html?search={query}', homeUrl: 'https://www.1001fonts.com/' }
         ];
+
+        const CURATED_FONTS = [
+            { name: 'Inter', style: 'sans', cyr: true, weights: '400;700', tags: 'чистый интерфейс титры базовый modern' },
+            { name: 'Montserrat', style: 'sans', cyr: true, weights: '400;700', tags: 'геометрический заголовки youtube популярный' },
+            { name: 'Manrope', style: 'sans', cyr: true, weights: '400;700', tags: 'современный гротеск субтитры' },
+            { name: 'Onest', style: 'sans', cyr: true, weights: '400;700', tags: 'кириллица аккуратный универсальный' },
+            { name: 'Rubik', style: 'sans', cyr: true, weights: '400;700', tags: 'мягкий округлый влог' },
+            { name: 'Raleway', style: 'sans', cyr: true, weights: '400;700', tags: 'элегантный тонкий презентация' },
+            { name: 'Mulish', style: 'sans', cyr: true, weights: '400;700', tags: 'минимализм субтитры' },
+            { name: 'Oswald', style: 'display', cyr: true, weights: '400;700', tags: 'узкий высокий заголовки превью обложка' },
+            { name: 'Bebas Neue', style: 'display', cyr: true, weights: '400', tags: 'капс кино трейлер постер обложка' },
+            { name: 'Unbounded', style: 'display', cyr: true, weights: '400;700', tags: 'широкий тренд дизайн моушн' },
+            { name: 'Dela Gothic One', style: 'display', cyr: true, weights: '400', tags: 'жирный массивный акцентный reels' },
+            { name: 'Russo One', style: 'display', cyr: true, weights: '400', tags: 'спорт техно мощный заголовки' },
+            { name: 'Alumni Sans', style: 'display', cyr: true, weights: '400;700', tags: 'узкий плакатный титры' },
+            { name: 'Jura', style: 'display', cyr: true, weights: '400;700', tags: 'техно футуризм sci-fi' },
+            { name: 'Press Start 2P', style: 'display', cyr: true, weights: '400', tags: 'пиксельный ретро игры 8bit' },
+            { name: 'Comfortaa', style: 'display', cyr: true, weights: '400;700', tags: 'округлый дружелюбный мягкий' },
+            { name: 'Playfair Display', style: 'serif', cyr: true, weights: '400;700', tags: 'кино элегантный мода премиум' },
+            { name: 'Cormorant Garamond', style: 'serif', cyr: true, weights: '400;700', tags: 'классика антиква книга кино' },
+            { name: 'PT Serif', style: 'serif', cyr: true, weights: '400;700', tags: 'классический документалка титры' },
+            { name: 'Yeseva One', style: 'serif', cyr: true, weights: '400', tags: 'выразительный заголовки антиква' },
+            { name: 'Caveat', style: 'handwriting', cyr: true, weights: '400;700', tags: 'рукописный маркер заметки влог' },
+            { name: 'Marck Script', style: 'handwriting', cyr: true, weights: '400', tags: 'каллиграфия открытка романтика' },
+            { name: 'Pacifico', style: 'handwriting', cyr: true, weights: '400', tags: 'ретро кисть лето влог' },
+            { name: 'Bad Script', style: 'handwriting', cyr: true, weights: '400', tags: 'ручка дневник письмо' },
+            { name: 'JetBrains Mono', style: 'mono', cyr: true, weights: '400;700', tags: 'код терминал таймкод техно' },
+            { name: 'IBM Plex Mono', style: 'mono', cyr: true, weights: '400;700', tags: 'документалка хроника таймкод' },
+            { name: 'Syne', style: 'display', cyr: false, weights: '400;700', tags: 'латиница авангард дизайн клип' },
+            { name: 'Anton', style: 'display', cyr: false, weights: '400', tags: 'латиница жирный youtube обложка' }
+        ];
+        const loadedFontFamilies = new Set();
 
         const CATEGORIES = [
             { id: 'all', label: 'Все' },
@@ -626,6 +682,9 @@
             liveAudioLength: 'all',
             liveAudioFormat: 'all',
             liveOrientation: 'all',
+            liveFontCyrillic: true,
+            liveFontStyle: 'all',
+            liveFontPreviewText: '',
             compactMode: false,
             filterCC0: false,
             filterFav: false,
@@ -1144,7 +1203,8 @@
                 }`;
             });
             document.getElementById('audioFiltersBar').classList.toggle('hidden', state.liveType !== 'audio');
-            document.getElementById('visualFiltersBar').classList.toggle('hidden', state.liveType === 'audio');
+            document.getElementById('visualFiltersBar').classList.toggle('hidden', state.liveType !== 'images' && state.liveType !== 'video');
+            document.getElementById('fontFiltersBar').classList.toggle('hidden', state.liveType !== 'fonts');
         }
 
         function updateViewMode() {
@@ -1178,9 +1238,89 @@
             }
         }
 
+        function ensureGoogleFontsLoaded(fonts) {
+            const toLoad = fonts.filter(f => !loadedFontFamilies.has(f.name));
+            if (!toLoad.length) return;
+            toLoad.forEach(f => loadedFontFamilies.add(f.name));
+            const familiesParam = toLoad.map(f => {
+                const enc = f.name.replace(/\s+/g, '+');
+                return `family=${enc}:wght@${f.weights}`;
+            }).join('&');
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = `https://fonts.googleapis.com/css2?${familiesParam}&display=swap`;
+            document.head.appendChild(link);
+        }
+
+        function loadLiveFonts(query, container) {
+            const q = (query || '').trim().toLowerCase();
+            let list = CURATED_FONTS.filter(f => {
+                if (state.liveFontCyrillic && !f.cyr) return false;
+                if (state.liveFontStyle !== 'all' && f.style !== state.liveFontStyle) return false;
+                return true;
+            });
+
+            // Если запрос похож на название/тег шрифта — фильтруем, иначе показываем все подходящие и примеряем текст
+            if (q && q !== 'шрифт' && q !== 'font' && q !== 'sans serif cyrillic') {
+                const matched = list.filter(f =>
+                    f.name.toLowerCase().includes(q) ||
+                    f.style.toLowerCase().includes(q) ||
+                    f.tags.toLowerCase().includes(q)
+                );
+                if (matched.length) list = matched;
+            }
+
+            if (!list.length) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Шрифты с выбранными фильтрами не найдены.</div>`;
+                return;
+            }
+
+            ensureGoogleFontsLoaded(list);
+
+            const sampleText = state.liveFontPreviewText.trim()
+                || (state.rawQuery.trim() && state.rawQuery.trim().toLowerCase() !== 'шрифт' ? state.rawQuery.trim() : '')
+                || (state.liveFontCyrillic ? 'Съешь ещё этих мягких французских булок — 2026' : 'The quick brown fox jumps over the lazy dog 2026');
+
+            const styleLabels = { sans: 'Sans', serif: 'Serif', display: 'Титры', handwriting: 'Рукописный', mono: 'Mono' };
+
+            const html = list.map(f => {
+                const gfUrl = `https://fonts.google.com/specimen/${encodeURIComponent(f.name).replace(/%20/g, '+')}`;
+                return `
+                    <div class="bg-studio-card border border-studio-border rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-indigo-500/50 transition">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-white">${escapeHtml(f.name)}</span>
+                            <div class="flex items-center gap-1 shrink-0">
+                                ${f.cyr ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">RU</span>` : `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-studio-bg text-slate-400 border border-studio-border">EN</span>`}
+                                <span class="px-1.5 py-0.5 rounded text-[10px] bg-studio-bg text-slate-400 border border-studio-border">${styleLabels[f.style] || f.style}</span>
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/20" title="100% бесплатно для коммерции">OFL</span>
+                            </div>
+                        </div>
+                        <div class="py-2 text-xl sm:text-2xl text-white leading-snug break-words" style="font-family: '${escapeHtml(f.name)}', sans-serif;">
+                            ${escapeHtml(sampleText)}
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[11px] pt-2 border-t border-studio-border/60">
+                            <button class="live-add-cart px-2 py-1 rounded-md bg-studio-bg hover:bg-indigo-600/20 border border-studio-border text-slate-300 hover:text-indigo-300 transition"
+                                data-type="font" data-title="${escapeHtml(f.name)}" data-creator="Google Fonts" data-license="SIL OFL (Коммерция OK)" data-url="${escapeHtml(gfUrl)}">+ В подборку</button>
+                            <a href="${escapeHtml(gfUrl)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-medium inline-flex items-center gap-1">
+                                Скачать
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `<div class="live-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">${html}</div>`;
+        }
+
         async function fetchLiveResults(append = false) {
             const container = document.getElementById('liveResultsContainer');
             const query = (state.enQuery || state.rawQuery).trim();
+
+            if (state.liveType === 'fonts') {
+                loadLiveFonts(query, container);
+                return;
+            }
 
             if (!query) {
                 container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Введите запрос выше и нажмите <span class="text-white font-medium">«Найти»</span>, чтобы загрузить живой предпросмотр.</div>`;
@@ -1502,7 +1642,7 @@
             const initLive = urlParams.get('live');
 
             if (initCat && CATEGORIES.some(c => c.id === initCat)) state.activeCategory = initCat;
-            if (initLive && ['audio', 'images', 'video'].includes(initLive)) state.liveType = initLive;
+            if (initLive && ['audio', 'images', 'video', 'fonts'].includes(initLive)) state.liveType = initLive;
             if (initQ || initEn) {
                 state.rawQuery = initQ || initEn;
                 state.enQuery = initEn || translateLocal(initQ).text;
@@ -1550,7 +1690,7 @@
             // Аудио-фильтры Openverse
             document.getElementById('liveAudioCC0').addEventListener('change', (e) => {
                 state.liveAudioCC0 = e.target.checked;
-                if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+                if (state.liveType === 'fonts' || state.enQuery || state.rawQuery) fetchLiveResults(false);
             });
             document.getElementById('liveAudioLength').addEventListener('change', (e) => {
                 state.liveAudioLength = e.target.value;
@@ -1563,6 +1703,18 @@
             document.getElementById('liveOrientation').addEventListener('change', (e) => {
                 state.liveOrientation = e.target.value;
                 if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+            });
+            document.getElementById('liveFontCyrillic').addEventListener('change', (e) => {
+                state.liveFontCyrillic = e.target.checked;
+                if (state.liveType === 'fonts') fetchLiveResults(false);
+            });
+            document.getElementById('liveFontStyle').addEventListener('change', (e) => {
+                state.liveFontStyle = e.target.value;
+                if (state.liveType === 'fonts') fetchLiveResults(false);
+            });
+            document.getElementById('liveFontPreviewText').addEventListener('input', (e) => {
+                state.liveFontPreviewText = e.target.value;
+                if (state.liveType === 'fonts') fetchLiveResults(false);
             });
 
             // Сохранение собственного сета сайтов
@@ -1667,7 +1819,7 @@
                     state.liveType = btn.dataset.liveType;
                     updateLiveTypeButtons();
                     syncUrlParams();
-                    if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+                    if (state.liveType === 'fonts' || state.enQuery || state.rawQuery) fetchLiveResults(false);
                 });
             });
 
