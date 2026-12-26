@@ -300,10 +300,12 @@
                         </select>
                     </div>
 
-                    <button data-live-type="audio" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition">Музыка / SFX</button>
-                    <button data-live-type="images" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Фото</button>
-                    <button data-live-type="video" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Видео (API)</button>
-                    <button data-live-type="fonts" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Шрифты</button>
+                    <div class="inline-flex flex-wrap items-center gap-1.5">
+                        <button data-live-type="audio" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition">Музыка / SFX</button>
+                        <button data-live-type="images" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Фото</button>
+                        <button data-live-type="video" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Видео (API)</button>
+                        <button data-live-type="fonts" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-studio-border bg-studio-panel text-slate-400 hover:text-white transition">Шрифты</button>
+                    </div>
                 </div>
             </div>
 
@@ -358,7 +360,7 @@
     <!-- Подвал с подсказкой по горячим клавишам -->
     <footer class="border-t border-studio-border mt-10 py-6 text-center text-xs text-slate-500">
         <div class="max-w-7xl mx-auto px-4 space-y-1.5">
-            <p>Горячие клавиши: <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">/</kbd> или <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Ctrl+K</kbd> — поиск • <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Пробел</kbd> — пауза/плей трека • <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Alt+1..6</kbd> — категории</p>
+            <p>Горячие клавиши: <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">/</kbd> или <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Ctrl+K</kbd> — поиск • <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Пробел</kbd> — пауза/плей трека • <kbd class="px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border font-mono">Alt+1..7</kbd> — категории</p>
             <p>StockHub — автономный инструмент для видеомонтажёров. Настройки, подборка и свои сайты хранятся локально в браузере.</p>
         </div>
     </footer>
@@ -413,7 +415,8 @@
                         <option value="photo">Фото</option>
                         <option value="audio">Музыка и SFX</option>
                         <option value="templates">Premiere & AE</option>
-                        <option value="graphics">Графика и шрифты</option>
+                        <option value="graphics">Графика</option>
+                        <option value="fonts">Шрифты</option>
                     </select>
                 </div>
                 <div>
@@ -541,7 +544,7 @@
             { label: 'Оверлеи / Блики', ru: 'блики', en: 'light leaks overlay', cat: 'templates', live: 'video' },
             { label: 'Плёнка / VHS', ru: 'плёнка', en: 'film grain vintage vhs overlay', cat: 'templates', live: 'video' },
             { label: 'SVG Иконки', ru: 'иконки', en: 'minimal icons', cat: 'graphics', live: 'images' },
-            { label: 'Шрифты', ru: 'шрифт', en: 'sans serif cyrillic', cat: 'graphics', live: 'fonts' },
+            { label: 'Шрифты', ru: 'шрифт', en: 'sans serif cyrillic', cat: 'fonts', live: 'fonts' },
             { label: '3D Текстуры', ru: 'текстуры', en: 'paper grunge texture', cat: 'graphics', live: 'images' }
         ];
 
@@ -550,8 +553,8 @@
             { label: 'Срочно SFX', cat: 'audio', ids: ['mixkit-sfx', 'pixabay-sfx', '99sounds', 'orangefreesounds'] },
             { label: 'Музыка CC0', cat: 'audio', ids: ['mixkit-music', 'pixabay-music', 'freepd'] },
             { label: 'Титры и PR/AE', cat: 'templates', ids: ['mixkit-pr', 'mixkit-ae', 'texturelabs', 'enchanted', 'rocketstock'] },
-            { label: 'Графика и шрифты', cat: 'graphics', ids: ['svgrepo', 'lucide', 'polyhaven', 'google-fonts'] },
-            { label: 'Шрифты (коммерция)', cat: 'graphics', ids: ['google-fonts', 'fontshare', 'fontsquirrel'] }
+            { label: 'Графика', cat: 'graphics', ids: ['svgrepo', 'lucide', 'reshot', 'polyhaven'] },
+            { label: 'Шрифты (коммерция)', cat: 'fonts', ids: ['google-fonts', 'fontshare', 'fontsquirrel'] }
         ];
 
         /**
@@ -607,11 +610,11 @@
             { id: 'lucide', name: 'Lucide Icons', category: 'graphics', desc: 'Чистые минималистичные SVG-иконки для моушн-графики.', license: 'cc0', urlTemplate: 'https://lucide.dev/icons/?search={query}', homeUrl: 'https://lucide.dev/icons/' },
             { id: 'reshot', name: 'Reshot', category: 'graphics', desc: 'Бесплатные SVG-иконки, иллюстрации и графика.', license: 'cc0', urlTemplate: 'https://www.reshot.com/search/{query}/', homeUrl: 'https://www.reshot.com/' },
             { id: 'polyhaven', name: 'Poly Haven', category: 'graphics', desc: 'CC0-текстуры, HDRI-карты и 3D-модели без регистрации.', license: 'cc0', urlTemplate: 'https://polyhaven.com/all?s={query}', homeUrl: 'https://polyhaven.com/' },
-            { id: 'google-fonts', name: 'Google Fonts', category: 'graphics', desc: 'Бесплатные шрифты (SIL OFL, коммерция) с кириллицей.', license: 'cc0', urlTemplate: 'https://fonts.google.com/?query={query}', homeUrl: 'https://fonts.google.com/' },
-            { id: 'fontshare', name: 'Fontshare', category: 'graphics', desc: 'Дизайнерские шрифты, 100% бесплатные для коммерции.', license: 'cc0', urlTemplate: 'https://www.fontshare.com/?q={query}', homeUrl: 'https://www.fontshare.com/' },
-            { id: 'fontsquirrel', name: 'Font Squirrel', category: 'graphics', desc: 'Отобранные шрифты с проверенной коммерческой лицензией.', license: 'cc0', urlTemplate: 'https://www.fontsquirrel.com/fonts/list/find_fonts?q%5Bterm%5D={query}', homeUrl: 'https://www.fontsquirrel.com/' },
-            { id: 'dafont', name: 'DaFont', category: 'graphics', desc: 'Огромный каталог шрифтов (проверяйте пометку 100% Free).', license: 'attr', urlTemplate: 'https://www.dafont.com/search.php?q={query}', homeUrl: 'https://www.dafont.com/' },
-            { id: '1001fonts', name: '1001 Fonts', category: 'graphics', desc: 'Тысячи шрифтов (включайте фильтр Free for commercial use).', license: 'attr', urlTemplate: 'https://www.1001fonts.com/search.html?search={query}', homeUrl: 'https://www.1001fonts.com/' }
+            { id: 'google-fonts', name: 'Google Fonts', category: 'fonts', desc: 'Бесплатные шрифты (SIL OFL, коммерция) с кириллицей.', license: 'cc0', urlTemplate: 'https://fonts.google.com/?query={query}', homeUrl: 'https://fonts.google.com/' },
+            { id: 'fontshare', name: 'Fontshare', category: 'fonts', desc: 'Дизайнерские шрифты, 100% бесплатные для коммерции.', license: 'cc0', urlTemplate: 'https://www.fontshare.com/?q={query}', homeUrl: 'https://www.fontshare.com/' },
+            { id: 'fontsquirrel', name: 'Font Squirrel', category: 'fonts', desc: 'Отобранные шрифты с проверенной коммерческой лицензией.', license: 'cc0', urlTemplate: 'https://www.fontsquirrel.com/fonts/list/find_fonts?q%5Bterm%5D={query}', homeUrl: 'https://www.fontsquirrel.com/' },
+            { id: 'dafont', name: 'DaFont', category: 'fonts', desc: 'Огромный каталог шрифтов (проверяйте пометку 100% Free).', license: 'attr', urlTemplate: 'https://www.dafont.com/search.php?q={query}', homeUrl: 'https://www.dafont.com/' },
+            { id: '1001fonts', name: '1001 Fonts', category: 'fonts', desc: 'Тысячи шрифтов (включайте фильтр Free for commercial use).', license: 'attr', urlTemplate: 'https://www.1001fonts.com/search.html?search={query}', homeUrl: 'https://www.1001fonts.com/' }
         ];
 
         const CURATED_FONTS = [
@@ -652,10 +655,11 @@
             { id: 'photo', label: 'Фото' },
             { id: 'audio', label: 'Музыка и SFX' },
             { id: 'templates', label: 'Premiere & AE' },
-            { id: 'graphics', label: 'Графика и шрифты' }
+            { id: 'graphics', label: 'Графика' },
+            { id: 'fonts', label: 'Шрифты' }
         ];
 
-        const CATEGORY_LABELS = { video: 'Видео', photo: 'Фото', audio: 'Аудио', templates: 'PR / AE', graphics: 'Графика' };
+        const CATEGORY_LABELS = { video: 'Видео', photo: 'Фото', audio: 'Аудио', templates: 'PR / AE', graphics: 'Графика', fonts: 'Шрифты' };
 
         /**
          * 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И LOCALSTORAGE
@@ -1067,11 +1071,12 @@
             if (catId === 'audio') state.liveType = 'audio';
             else if (catId === 'photo' || catId === 'graphics') state.liveType = 'images';
             else if (catId === 'video') state.liveType = 'video';
+            else if (catId === 'fonts') state.liveType = 'fonts';
             updateLiveTypeButtons();
             renderCategoryTabs();
             renderSitesGrid();
             syncUrlParams();
-            if (state.liveType !== prevLiveType && state.viewMode !== 'sites' && (state.enQuery || state.rawQuery)) {
+            if (state.viewMode !== 'sites' && (state.liveType === 'fonts' || (state.liveType !== prevLiveType && (state.enQuery || state.rawQuery)))) {
                 fetchLiveResults(false);
             }
         }
@@ -1917,7 +1922,7 @@
                     }
                     return;
                 }
-                if (e.altKey && e.key >= '1' && e.key <= '6') {
+                if (e.altKey && e.key >= '1' && e.key <= '7') {
                     const idx = Number(e.key) - 1;
                     if (CATEGORIES[idx]) { e.preventDefault(); switchCategory(CATEGORIES[idx].id); }
                 }
