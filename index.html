@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0d0f14">
     <title>StockHub — Агрегатор бесплатных стоков</title>
+    <meta name="description" content="45+ бесплатных стоков без регистрации для видеомонтажёров: видео 4K, фото, музыка, SFX, шаблоны Premiere Pro и After Effects, графика и шрифты.">
+    <!-- Open Graph для красивой карточки ссылки в Telegram / VK -->
+    <meta property="og:title" content="StockHub — Бесплатные стоки без регистрации">
+    <meta property="og:description" content="45+ стоков для монтажа: видео 4K, фото, музыка, SFX, шаблоны PR/AE, графика и шрифты. Автоперевод RU→EN, мультипоиск и живая прослушка.">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
     <!-- Встроенный SVG Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M19 13l5-2.5v11L19 19m-11 2h9a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z'/%3E%3C/svg%3E">
     <!-- PWA Manifest -->
@@ -259,6 +265,21 @@
                             <option value="sfx">SFX (&lt;30с)</option>
                             <option value="music">Треки (&gt;30с)</option>
                         </select>
+                        <select id="liveAudioFormat" class="px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs text-slate-300 focus:outline-none focus:border-indigo-500">
+                            <option value="all">Любой формат</option>
+                            <option value="wav">WAV</option>
+                            <option value="mp3">MP3</option>
+                            <option value="ogg">OGG</option>
+                        </select>
+                    </div>
+
+                    <!-- Фильтр ориентации для Фото и Видео -->
+                    <div id="visualFiltersBar" class="hidden flex flex-wrap items-center gap-1.5 mr-1">
+                        <select id="liveOrientation" class="px-2.5 py-1.5 rounded-lg bg-studio-panel border border-studio-border text-xs text-slate-300 focus:outline-none focus:border-indigo-500" title="Ориентация кадра">
+                            <option value="all">Любой формат</option>
+                            <option value="horizontal">Горизонтальные (16:9)</option>
+                            <option value="vertical">Вертикальные (9:16)</option>
+                        </select>
                     </div>
 
                     <button data-live-type="audio" class="live-type-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-indigo-500 bg-indigo-500/20 text-indigo-200 transition">Музыка / SFX</button>
@@ -303,7 +324,10 @@
                 <!-- Нижняя строка: быстрые профили выбора (Сеты) -->
                 <div class="pt-2.5 border-t border-studio-border/60 flex flex-wrap items-center gap-2">
                     <span class="text-xs text-slate-500 mr-1">Быстрые сеты:</span>
-                    <div id="siteSetsContainer" class="flex flex-wrap gap-1.5"></div>
+                    <div id="siteSetsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+                    <button id="btnSaveCustomSet" class="px-2.5 py-1 rounded-lg bg-studio-card hover:bg-indigo-600/20 border border-dashed border-studio-border hover:border-indigo-500/60 text-xs text-indigo-400 hover:text-indigo-300 transition" title="Сохранить текущие выбранные сайты как свой сет">
+                        + Сохранить сет
+                    </button>
                 </div>
             </div>
 
@@ -583,6 +607,7 @@
         const STORAGE_KEYS = {
             FAVS: 'stockhub_favs_v1',
             CUSTOM_SITES: 'stockhub_custom_sites_v1',
+            CUSTOM_SETS: 'stockhub_custom_sets_v1',
             HISTORY: 'stockhub_history_v1',
             API_KEYS: 'stockhub_api_keys_v1',
             THEME: 'stockhub_theme_v1',
@@ -599,12 +624,15 @@
             livePage: 1,
             liveAudioCC0: false,
             liveAudioLength: 'all',
+            liveAudioFormat: 'all',
+            liveOrientation: 'all',
             compactMode: false,
             filterCC0: false,
             filterFav: false,
             selectedSiteIds: new Set(['mixkit-music', 'pixabay-music', 'pexels-video', 'unsplash']),
             favorites: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.FAVS) || '[]')),
             customSites: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_SITES) || '[]'),
+            customSets: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_SETS) || '[]'),
             history: JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]'),
             apiKeys: (() => {
                 const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.API_KEYS) || '{}');
@@ -630,6 +658,23 @@
             return String(str ?? '')
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function formatDuration(ms) {
+            if (!ms || isNaN(ms)) return '';
+            const totalSec = Math.round(ms / 1000);
+            const min = Math.floor(totalSec / 60);
+            const sec = totalSec % 60;
+            return `${min}:${String(sec).padStart(2, '0')}`;
+        }
+
+        function getVideoBadges(width, height) {
+            const w = Number(width) || 0;
+            const h = Number(height) || 0;
+            const maxSide = Math.max(w, h);
+            const quality = maxSide >= 3840 ? '4K' : maxSide >= 1920 ? 'FullHD' : maxSide > 0 ? 'HD' : '';
+            const orient = w && h ? (h > w ? '9:16' : w > h ? '16:9' : '1:1') : '';
+            return { quality, orient };
         }
 
         function formatCredit(item) {
@@ -808,21 +853,44 @@
          */
         function renderSiteSets() {
             const container = document.getElementById('siteSetsContainer');
-            container.innerHTML = SITE_SETS.map((s, idx) => `
-                <button data-set-idx="${idx}" class="site-set-btn px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-indigo-600/20 border border-studio-border hover:border-indigo-500/50 text-xs text-slate-300 hover:text-indigo-300 transition">
+            const defaultHtml = SITE_SETS.map((s, idx) => `
+                <button data-set-type="default" data-set-idx="${idx}" class="site-set-btn px-2.5 py-1 rounded-lg bg-studio-bg hover:bg-indigo-600/20 border border-studio-border hover:border-indigo-500/50 text-xs text-slate-300 hover:text-indigo-300 transition">
                     ${escapeHtml(s.label)}
                 </button>
             `).join('');
 
+            const customHtml = state.customSets.map((s, idx) => `
+                <div class="inline-flex items-center rounded-lg bg-indigo-500/10 border border-indigo-500/40 overflow-hidden">
+                    <button data-set-type="custom" data-set-idx="${idx}" class="site-set-btn px-2.5 py-1 text-xs text-indigo-300 hover:bg-indigo-600/20 transition">
+                        ${escapeHtml(s.label)}
+                    </button>
+                    <button data-del-set="${idx}" class="del-set-btn px-1.5 py-1 text-slate-400 hover:text-rose-400 hover:bg-studio-bg/50 transition" title="Удалить сет">×</button>
+                </div>
+            `).join('');
+
+            container.innerHTML = defaultHtml + customHtml;
+
             container.querySelectorAll('.site-set-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const set = SITE_SETS[btn.dataset.setIdx];
-                    state.activeCategory = set.cat;
+                    const isCustom = btn.dataset.setType === 'custom';
+                    const set = isCustom ? state.customSets[btn.dataset.setIdx] : SITE_SETS[btn.dataset.setIdx];
+                    if (!set) return;
+                    state.activeCategory = set.cat || 'all';
                     state.selectedSiteIds = new Set(set.ids);
                     renderCategoryTabs();
                     renderSitesGrid();
                     syncUrlParams();
                     showToast(`Выбран сет «${set.label}» (${set.ids.length} стоков)`, 'info');
+                });
+            });
+
+            container.querySelectorAll('.del-set-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.delSet);
+                    const removed = state.customSets.splice(idx, 1)[0];
+                    localStorage.setItem(STORAGE_KEYS.CUSTOM_SETS, JSON.stringify(state.customSets));
+                    renderSiteSets();
+                    if (removed) showToast(`Сет «${removed.label}» удалён`, 'info');
                 });
             });
         }
@@ -1076,6 +1144,7 @@
                 }`;
             });
             document.getElementById('audioFiltersBar').classList.toggle('hidden', state.liveType !== 'audio');
+            document.getElementById('visualFiltersBar').classList.toggle('hidden', state.liveType === 'audio');
         }
 
         function updateViewMode() {
@@ -1156,6 +1225,7 @@
             if (state.liveAudioCC0) url += '&license=cc0,pdm';
             if (state.liveAudioLength === 'sfx') url += '&length=shortest';
             else if (state.liveAudioLength === 'music') url += '&length=short,medium,long';
+            if (state.liveAudioFormat && state.liveAudioFormat !== 'all') url += `&extension=${encodeURIComponent(state.liveAudioFormat)}`;
 
             const res = await fetch(url, { signal });
             if (!res.ok) throw new Error('Openverse audio error');
@@ -1171,13 +1241,19 @@
                 const title = track.title || 'Без названия';
                 const creator = track.creator || 'Не указан';
                 const license = (track.license || 'CC').toUpperCase();
+                const ext = (track.filetype || '').toUpperCase();
+                const dur = formatDuration(track.duration);
                 const link = track.foreign_landing_url || track.url;
                 return `
                     <div class="bg-studio-card border border-studio-border rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
                         <div>
                             <div class="flex items-start justify-between gap-2">
                                 <h4 class="text-sm font-medium text-white line-clamp-1" title="${escapeHtml(title)}">${escapeHtml(title)}</h4>
-                                <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] uppercase font-mono bg-studio-bg text-indigo-300 border border-studio-border">${escapeHtml(license)}</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${dur ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-studio-bg text-slate-300 border border-studio-border">${escapeHtml(dur)}</span>` : ''}
+                                    ${ext ? `<span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">${escapeHtml(ext)}</span>` : ''}
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] uppercase font-mono bg-studio-bg text-indigo-300 border border-studio-border">${escapeHtml(license)}</span>
+                                </div>
                             </div>
                             <p class="text-xs text-slate-400 mt-0.5 truncate">Автор: ${escapeHtml(creator)}</p>
                         </div>
@@ -1204,35 +1280,63 @@
 
         async function loadLiveImages(query, container, append, signal) {
             let cardsHtml = '';
+            let hasMore = false;
+            const orient = state.liveOrientation;
 
-            if (state.apiKeys.pexels) {
+            if (state.apiKeys.pixabay) {
                 try {
-                    const pRes = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`, {
-                        headers: { Authorization: state.apiKeys.pexels }, signal
-                    });
-                    if (pRes.status === 401 || pRes.status === 403) showToast('Проверьте API-ключ Pexels.', 'warn');
-                    else if (pRes.ok) {
-                        const pData = await pRes.json();
-                        (pData.photos || []).forEach(img => {
-                            cardsHtml += renderImageCard(img.src.medium, img.alt || query, img.photographer, 'Pexels (CC0)', img.url);
+                    let pxUrl = `https://pixabay.com/api/?key=${encodeURIComponent(state.apiKeys.pixabay)}&q=${encodeURIComponent(query)}&page=${state.livePage}&per_page=8&safesearch=true`;
+                    if (orient === 'horizontal' || orient === 'vertical') pxUrl += `&orientation=${orient}`;
+                    const pxRes = await fetch(pxUrl, { signal });
+                    if (pxRes.status === 400 || pxRes.status === 403) showToast('Проверьте API-ключ Pixabay.', 'warn');
+                    else if (pxRes.ok) {
+                        const pxData = await pxRes.json();
+                        if ((pxData.hits || []).length === 8) hasMore = true;
+                        (pxData.hits || []).forEach(img => {
+                            cardsHtml += renderImageCard(img.webformatURL, img.tags || query, img.user || 'Pixabay', 'Pixabay CC0', img.pageURL);
                         });
                     }
                 } catch (e) { if (e.name === 'AbortError') throw e; }
             }
 
-            const res = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page=${state.livePage}&page_size=12`, { signal });
-            if (!res.ok) throw new Error('Openverse images error');
-            const data = await res.json();
-            (data.results || []).forEach(img => {
-                cardsHtml += renderImageCard(img.thumbnail || img.url, img.title || query, img.creator || 'Не указан', (img.license || 'CC').toUpperCase(), img.foreign_landing_url || img.url);
-            });
+            if (state.apiKeys.pexels) {
+                try {
+                    let pUrl = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`;
+                    if (orient === 'horizontal') pUrl += '&orientation=landscape';
+                    else if (orient === 'vertical') pUrl += '&orientation=portrait';
+                    const pRes = await fetch(pUrl, {
+                        headers: { Authorization: state.apiKeys.pexels }, signal
+                    });
+                    if (pRes.status === 401 || pRes.status === 403) showToast('Проверьте API-ключ Pexels.', 'warn');
+                    else if (pRes.ok) {
+                        const pData = await pRes.json();
+                        if (pData.next_page) hasMore = true;
+                        (pData.photos || []).forEach(img => {
+                            cardsHtml += renderImageCard(img.src.medium, img.alt || query, img.photographer, 'Pexels CC0', img.url);
+                        });
+                    }
+                } catch (e) { if (e.name === 'AbortError') throw e; }
+            }
+
+            try {
+                let ovUrl = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(query)}&page=${state.livePage}&page_size=8`;
+                if (orient === 'horizontal') ovUrl += '&aspect_ratio=wide';
+                else if (orient === 'vertical') ovUrl += '&aspect_ratio=tall';
+                const res = await fetch(ovUrl, { signal });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.page_count && state.livePage < data.page_count) hasMore = true;
+                    (data.results || []).forEach(img => {
+                        cardsHtml += renderImageCard(img.thumbnail || img.url, img.title || query, img.creator || 'Не указан', (img.license || 'CC').toUpperCase(), img.foreign_landing_url || img.url);
+                    });
+                }
+            } catch (e) { if (e.name === 'AbortError') throw e; }
 
             if (!cardsHtml && !append) {
                 container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Фотографии по запросу «${escapeHtml(query)}» не найдены.</div>`;
                 return;
             }
 
-            const hasMore = Boolean(data.page_count && state.livePage < data.page_count);
             appendOrRenderGrid(container, 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5', cardsHtml, append, hasMore);
         }
 
@@ -1275,62 +1379,86 @@
 
             let html = '';
             let hasMore = false;
+            const orient = state.liveOrientation;
 
             if (state.apiKeys.pexels) {
-                const res = await fetch(`https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`, {
-                    headers: { Authorization: state.apiKeys.pexels }, signal
-                });
+                let pUrl = `https://api.pexels.com/videos/search?query=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`;
+                if (orient === 'horizontal') pUrl += '&orientation=landscape';
+                else if (orient === 'vertical') pUrl += '&orientation=portrait';
+                const res = await fetch(pUrl, { headers: { Authorization: state.apiKeys.pexels }, signal });
                 if (res.status === 401 || res.status === 403) showToast('Проверьте API-ключ Pexels.', 'warn');
                 else if (res.ok) {
                     const data = await res.json();
                     if (data.next_page) hasMore = true;
                     (data.videos || []).forEach(v => {
-                        const file = (v.video_files || []).find(f => f.quality === 'sd') || v.video_files[0];
+                        const files = (v.video_files || []).slice().sort((a, b) => (b.width || 0) - (a.width || 0));
+                        const best = files[0];
+                        const preview = files.find(f => f.quality === 'sd') || files[files.length - 1] || best;
+                        const { quality, orient: oBadge } = getVideoBadges(best?.width || v.width, best?.height || v.height);
                         const creator = v.user?.name || 'Pexels';
                         const title = `${query} (${v.duration}с)`;
-                        html += renderVideoCard(v.image, file ? file.link : '', title, creator, 'Pexels CC0', v.url, 'Скачать 4K');
+                        html += renderVideoCard(v.image, preview?.link || '', best?.link || '', title, creator, 'Pexels CC0', v.url, quality, oBadge, v.duration);
                     });
                 }
             }
 
             if (state.apiKeys.pixabay) {
-                const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(state.apiKeys.pixabay)}&q=${encodeURIComponent(query)}&page=${state.livePage}&per_page=6`, { signal });
+                const perPage = orient === 'all' ? 9 : 15;
+                const res = await fetch(`https://pixabay.com/api/videos/?key=${encodeURIComponent(state.apiKeys.pixabay)}&q=${encodeURIComponent(query)}&page=${state.livePage}&per_page=${perPage}&safesearch=true`, { signal });
                 if (res.status === 400 || res.status === 403) showToast('Проверьте API-ключ Pixabay.', 'warn');
                 else if (res.ok) {
                     const data = await res.json();
-                    if ((data.hits || []).length === 6) hasMore = true;
-                    (data.hits || []).forEach(v => {
-                        const vidUrl = v.videos?.small?.url || v.videos?.tiny?.url || '';
+                    const hits = data.hits || [];
+                    if (hits.length === perPage) hasMore = true;
+                    hits.forEach(v => {
+                        const best = v.videos?.large?.url ? v.videos.large : (v.videos?.medium?.url ? v.videos.medium : v.videos?.small);
+                        const preview = v.videos?.small?.url ? v.videos.small : (v.videos?.tiny?.url ? v.videos.tiny : best);
+                        const w = best?.width || preview?.width || 0;
+                        const h = best?.height || preview?.height || 0;
+                        if (orient === 'horizontal' && h > w) return;
+                        if (orient === 'vertical' && w >= h) return;
+                        const { quality, orient: oBadge } = getVideoBadges(w, h);
+                        const poster = preview?.thumbnail || best?.thumbnail || '';
                         const creator = v.user || 'Pixabay';
                         const title = `${query} (${v.duration}с)`;
-                        html += renderVideoCard('', vidUrl, title, creator, 'Pixabay CC0', v.pageURL, 'Скачать');
+                        html += renderVideoCard(poster, preview?.url || '', best?.url || '', title, creator, 'Pixabay CC0', v.pageURL, quality, oBadge, v.duration);
                     });
                 }
             }
 
             if (!html && !append) {
-                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Видео по запросу «${escapeHtml(query)}» не найдены.</div>`;
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Видео по запросу «${escapeHtml(query)}» с выбранным форматом не найдены. Попробуйте выбрать «Любой формат».</div>`;
                 return;
             }
 
             appendOrRenderGrid(container, 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4', html, append, hasMore);
         }
 
-        function renderVideoCard(poster, src, title, creator, license, link, btnText) {
+        function renderVideoCard(poster, previewSrc, bestSrc, title, creator, license, pageLink, quality, orientBadge, duration) {
             return `
                 <div class="bg-studio-card border border-studio-border rounded-xl overflow-hidden flex flex-col">
-                    <video controls muted loop playsinline preload="none" ${poster ? `poster="${escapeHtml(poster)}"` : ''}
-                        onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()"
-                        class="w-full aspect-video bg-black object-cover">
-                        <source src="${escapeHtml(src)}" type="video/mp4">
-                    </video>
+                    <div class="relative bg-black">
+                        <video controls muted loop playsinline preload="none" ${poster ? `poster="${escapeHtml(poster)}"` : ''}
+                            onmouseenter="this.play().catch(()=>{})" onmouseleave="this.pause()"
+                            class="w-full aspect-video bg-black object-cover">
+                            <source src="${escapeHtml(previewSrc)}" type="video/mp4">
+                        </video>
+                        <div class="absolute top-2 left-2 flex items-center gap-1 pointer-events-none">
+                            ${quality ? `<span class="px-1.5 py-0.5 rounded bg-indigo-600/90 backdrop-blur-sm text-[10px] font-bold text-white keep-white font-mono">${escapeHtml(quality)}</span>` : ''}
+                            ${orientBadge ? `<span class="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[10px] text-white keep-white font-mono">${escapeHtml(orientBadge)}</span>` : ''}
+                            ${duration ? `<span class="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-sm text-[10px] text-white keep-white font-mono">${escapeHtml(duration)}с</span>` : ''}
+                        </div>
+                    </div>
                     <div class="p-2.5 flex items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-1.5 min-w-0">
                             <button class="live-add-cart px-2 py-1 rounded bg-studio-bg hover:bg-indigo-600/20 border border-studio-border text-[10px] text-slate-300 hover:text-indigo-300 transition shrink-0"
-                                data-type="video" data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}" data-license="${escapeHtml(license)}" data-url="${escapeHtml(link)}">+ В подборку</button>
+                                data-type="video" data-title="${escapeHtml(title)}" data-creator="${escapeHtml(creator)}" data-license="${escapeHtml(license)}" data-url="${escapeHtml(pageLink)}">+ В подборку</button>
                             <span class="text-slate-400 truncate">${escapeHtml(creator)}</span>
                         </div>
-                        <a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-medium shrink-0">${btnText}</a>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${bestSrc ? `<a href="${escapeHtml(bestSrc)}" target="_blank" rel="noopener noreferrer" download class="px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-mono text-[10px] font-semibold transition" title="Открыть / скачать MP4 максимального качества">MP4</a>` : ''}
+                            <a href="${escapeHtml(pageLink)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 font-medium">Сток</a>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1427,6 +1555,34 @@
             document.getElementById('liveAudioLength').addEventListener('change', (e) => {
                 state.liveAudioLength = e.target.value;
                 if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+            });
+            document.getElementById('liveAudioFormat').addEventListener('change', (e) => {
+                state.liveAudioFormat = e.target.value;
+                if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+            });
+            document.getElementById('liveOrientation').addEventListener('change', (e) => {
+                state.liveOrientation = e.target.value;
+                if (state.enQuery || state.rawQuery) fetchLiveResults(false);
+            });
+
+            // Сохранение собственного сета сайтов
+            document.getElementById('btnSaveCustomSet').addEventListener('click', () => {
+                const selectedIds = getFilteredSites().filter(s => state.selectedSiteIds.has(s.id)).map(s => s.id);
+                const idsToSave = selectedIds.length ? selectedIds : [...state.selectedSiteIds];
+                if (!idsToSave.length) {
+                    showToast('Сначала отметьте галочками нужные сайты.', 'warn');
+                    return;
+                }
+                const label = prompt('Название нового сета (например: «Для Reels» или «Мои 5 стоков»):');
+                if (!label || !label.trim()) return;
+                state.customSets.push({
+                    label: label.trim().slice(0, 32),
+                    cat: state.activeCategory,
+                    ids: idsToSave
+                });
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_SETS, JSON.stringify(state.customSets));
+                renderSiteSets();
+                showToast(`Сет «${label.trim()}» сохранён (${idsToSave.length} стоков)!`, 'success');
             });
 
             // Ввод запроса
@@ -1617,7 +1773,7 @@
 
             // Экспорт и импорт JSON
             document.getElementById('btnExportConfig').addEventListener('click', () => {
-                const payload = { version: 1, exportedAt: new Date().toISOString(), favorites: [...state.favorites], customSites: state.customSites };
+                const payload = { version: 2, exportedAt: new Date().toISOString(), favorites: [...state.favorites], customSites: state.customSites, customSets: state.customSets };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -1647,6 +1803,16 @@
                                 }
                             });
                             localStorage.setItem(STORAGE_KEYS.CUSTOM_SITES, JSON.stringify(state.customSites));
+                        }
+                        if (Array.isArray(data.customSets)) {
+                            const existingSetLabels = new Set(state.customSets.map(s => s.label));
+                            data.customSets.forEach(s => {
+                                if (s.label && Array.isArray(s.ids) && !existingSetLabels.has(s.label)) {
+                                    state.customSets.push(s);
+                                }
+                            });
+                            localStorage.setItem(STORAGE_KEYS.CUSTOM_SETS, JSON.stringify(state.customSets));
+                            renderSiteSets();
                         }
                         renderCategoryTabs(); renderSitesGrid();
                         showToast('Настройки успешно импортированы!', 'success');
